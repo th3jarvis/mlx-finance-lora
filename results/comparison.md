@@ -7,6 +7,7 @@ Fine-tuning financial instruction data with LoRA on Apple MLX. Perplexity is mea
 | `qwen2.5-1.5b` | mlx-community/Qwen2.5-1.5B-Instruct-4bit | trained | rank 8, 8 layers | 114.2s | 6.8 | 5.946 | 12.6% |
 | `llama-3.2-1b` | mlx-community/Llama-3.2-1B-Instruct-4bit | trained | rank 8, 8 layers | 114.7s | 9.81 | 7.425 | 24.3% |
 | `smollm2-1.7b` | mlx-community/SmolLM2-1.7B-Instruct | trained | rank 8, 8 layers | 84.5s | 5.732 | 5.018 | 12.4% |
+| `deepseek-r1-1.5b` | mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit | trained | rank 8, 8 layers | 112.6s | 11.033 | 10.051 | 8.9% |
 
 ### Charts
 
@@ -86,3 +87,19 @@ Sample prompt: *How can I raise finance to build a home for my family*
 3. Home Equity Credit Card: Some credit cards offer cash-back rewards or low interest rates that can be used towards home improvements, including building a new home.
 
 4. Rent to Own:
+
+### `deepseek-r1-1.5b` (mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit)
+
+- Base model: mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 112.6s wall time, 680.4 tok/s training throughput
+- Validation loss: 3.804 to 2.117
+- Test perplexity (completion-only): 11.033 to 10.051 (8.9% lower)
+- Generation throughput: 90.6 tok/s
+
+Sample prompt: *How can I raise finance to build a home for my family*
+
+- Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
+- Base: Okay, so I need to figure out how to raise finance for building a home. Hmm, where do I start? Well, first off, I guess the main thing is understanding what exactly I need to build. A home for my family probably means a place where all of us can live together comfortably, right? So maybe it's not just one person building the house; everyone needs to contribute. That makes sense.
+
+Now, raising finance... I think that means getting money from people or businesses who can help build the home. But how do you actually get started? Maybe through loans or grants?
+- Tuned: To build a home for my family, I need to raise enough funds. How can I do that?

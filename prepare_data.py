@@ -1,8 +1,8 @@
 """Prepare the financial instruction dataset in MLX chat format.
 
-Writes data/{train,valid,test}.jsonl where each line is:
-    {"messages": [{"role": "system", ...},
-                  {"role": "user", ...},
+Writes data/{train,valid,test}.jsonl where each line is a plain user/assistant
+conversation (the system prompt is folded into the user turn for portability):
+    {"messages": [{"role": "user", ...},
                   {"role": "assistant", ...}]}
 
 Source selection (defaults to dataset.source in the config; --source overrides):
@@ -22,10 +22,14 @@ import slm_common as C
 
 
 def _to_messages(instruction: str, output: str, system: str) -> dict:
+    # Fold the system prompt into the user turn. This keeps the data to a plain
+    # user/assistant conversation, which every chat template accepts (including
+    # Mistral, whose template rejects a dedicated system role).
+    system = system.strip()
+    user = f"{system}\n\n{instruction.strip()}" if system else instruction.strip()
     return {
         "messages": [
-            {"role": "system", "content": system.strip()},
-            {"role": "user", "content": instruction.strip()},
+            {"role": "user", "content": user},
             {"role": "assistant", "content": output.strip()},
         ]
     }

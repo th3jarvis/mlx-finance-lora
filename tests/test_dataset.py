@@ -68,6 +68,6 @@ def test_split_never_empty_eval():
 def test_to_messages_shape():
     m = _to_messages("Q?", "A.", "SYS")
     roles = [msg["role"] for msg in m["messages"]]
-    assert roles == ["system", "user", "assistant"]
-    assert m["messages"][1]["content"] == "Q?"
-    assert m["messages"][2]["content"] == "A."
+    assert roles == ["user", "assistant"]  # system folded into the user turn
+    assert "SYS" in m["messages"][0]["content"] and "Q?" in m["messages"][0]["content"]
+    assert m["messages"][1]["content"] == "A."

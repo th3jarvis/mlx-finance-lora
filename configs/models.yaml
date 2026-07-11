@@ -99,14 +99,12 @@ models:
     enabled: true
     overrides: {}
 
-  # Mistral-7B-Instruct-v0.3's chat template requires strict user/assistant
-  # alternation and rejects a leading system role, which this dataset uses.
-  # Disabled until the data is written without a separate system turn.
   - name: mistral-7b
     repo: mlx-community/Mistral-7B-Instruct-v0.3-4bit
-    enabled: false
+    enabled: true
     overrides:
       batch_size: 2         # 7B, smaller batch for memory
+      learning_rate: 1.0e-5  # 1e-4 diverges on Mistral-7B; needs a lower LR
 
   - name: deepseek-r1-8b
     repo: mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit

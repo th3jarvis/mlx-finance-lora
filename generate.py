@@ -61,10 +61,9 @@ def main() -> None:
         model, tok = load(entry["repo"], adapter_path=str(adapter))
 
     def answer(user_text: str) -> None:
-        messages = [
-            {"role": "system", "content": system},
-            {"role": "user", "content": user_text},
-        ]
+        # Fold the system prompt into the user turn, matching the training data
+        # and staying portable across chat templates (e.g. Mistral).
+        messages = [{"role": "user", "content": f"{system}\n\n{user_text}"}]
         prompt = tok.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
         generate(model, tok, prompt=prompt, max_tokens=max_tokens, verbose=True, **sampler)
 

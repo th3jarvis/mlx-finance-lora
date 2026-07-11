@@ -11,11 +11,10 @@ Apple Silicon with [MLX](https://github.com/ml-explore/mlx). The whole pipeline
 is config-driven: data preparation, training, evaluation and a comparison report
 across every model in the registry.
 
-The reference run fine-tunes eight small models across six families (Qwen2.5 and
-Qwen3, Llama 3.2, SmolLM2, DeepSeek-R1 distills, Microsoft Phi-4 and Google
-Gemma 3) on a real financial instruction dataset and reports measured results
-for each. A Mistral-7B entry is included but disabled: its chat template does
-not accept a system prompt, which this dataset uses.
+The reference run fine-tunes nine small models across seven families (Qwen2.5
+and Qwen3, Llama 3.2, SmolLM2, DeepSeek-R1 distills, Microsoft Phi-4, Google
+Gemma 3 and Mistral) on a real financial instruction dataset and reports
+measured results for each.
 
 ## What it does
 
@@ -153,6 +152,10 @@ arithmetically correct. The bundled path needs no network and is fully
 deterministic. If an `hf` download fails, the pipeline falls back to it
 automatically.
 
+The system prompt is folded into the user turn, so each example is a plain
+user/assistant conversation. This keeps the data portable across every chat
+template, including models such as Mistral that reject a dedicated system role.
+
 ## Adding models
 
 The models here are open `mlx-community` checkpoints, so no gating applies. To
@@ -160,9 +163,9 @@ add another model, append an entry to the `models:` list in
 `configs/models.yaml` with its `repo` and `enabled: true`, then re-run
 `./run_all.sh`. For a gated base model (for example the original
 `meta-llama/*`), run `uv run hf auth login` and accept the licence on the model
-page first. Note that some models (such as Mistral-7B-Instruct-v0.3) reject a
-`system` role in the chat template; those need the data written without a
-separate system turn.
+page first. The dataset uses a portable user/assistant format (no separate
+system role), so models with strict chat templates work without special
+handling.
 
 ## Development
 
@@ -207,15 +210,15 @@ Fine-tuning financial instruction data with LoRA on Apple MLX. Perplexity is mea
 
 | Model | Base checkpoint | Status | LoRA | Train time | Base PPL | Tuned PPL | PPL reduction |
 |-------|-----------------|--------|------|-----------|----------|-----------|---------------|
-| `qwen2.5-1.5b` | mlx-community/Qwen2.5-1.5B-Instruct-4bit | trained | rank 8, 8 layers | 114.2s | 6.8 | 5.946 | 12.6% |
-| `llama-3.2-1b` | mlx-community/Llama-3.2-1B-Instruct-4bit | trained | rank 8, 8 layers | 114.7s | 9.81 | 7.425 | 24.3% |
-| `smollm2-1.7b` | mlx-community/SmolLM2-1.7B-Instruct | trained | rank 8, 8 layers | 84.5s | 5.732 | 5.018 | 12.4% |
-| `deepseek-r1-1.5b` | mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit | trained | rank 8, 8 layers | 112.6s | 11.033 | 10.051 | 8.9% |
-| `phi-4-mini` | mlx-community/Phi-4-mini-instruct-4bit | trained | rank 8, 8 layers | 263.1s | 37.726 | 6.973 | 81.5% |
-| `gemma-3-4b` | mlx-community/gemma-3-4b-it-4bit | trained | rank 8, 8 layers | 316.0s | 48.52 | 6.434 | 86.7% |
-| `qwen3-4b` | mlx-community/Qwen3-4B-4bit | trained | rank 8, 8 layers | 291.1s | 30.601 | 5.4 | 82.4% |
-| `mistral-7b` | mlx-community/Mistral-7B-Instruct-v0.3-4bit | disabled | - | - | - | - | - |
-| `deepseek-r1-8b` | mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit | trained | rank 8, 8 layers | 221.0s | 11.028 | 7.325 | 33.6% |
+| `qwen2.5-1.5b` | mlx-community/Qwen2.5-1.5B-Instruct-4bit | trained | rank 8, 8 layers | 106.5s | 6.303 | 5.855 | 7.1% |
+| `llama-3.2-1b` | mlx-community/Llama-3.2-1B-Instruct-4bit | trained | rank 8, 8 layers | 102.7s | 10.0 | 7.319 | 26.8% |
+| `smollm2-1.7b` | mlx-community/SmolLM2-1.7B-Instruct | trained | rank 8, 8 layers | 49.2s | 5.821 | 5.066 | 13.0% |
+| `deepseek-r1-1.5b` | mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit | trained | rank 8, 8 layers | 103.2s | 10.846 | 9.573 | 11.7% |
+| `phi-4-mini` | mlx-community/Phi-4-mini-instruct-4bit | trained | rank 8, 8 layers | 251.5s | 33.933 | 7.136 | 79.0% |
+| `gemma-3-4b` | mlx-community/gemma-3-4b-it-4bit | trained | rank 8, 8 layers | 284.9s | 48.52 | 6.434 | 86.7% |
+| `qwen3-4b` | mlx-community/Qwen3-4B-4bit | trained | rank 8, 8 layers | 264.2s | 30.636 | 5.468 | 82.2% |
+| `mistral-7b` | mlx-community/Mistral-7B-Instruct-v0.3-4bit | trained | rank 8, 8 layers | 156.4s | 12.078 | 4.634 | 61.6% |
+| `deepseek-r1-8b` | mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit | trained | rank 8, 8 layers | 180.1s | 11.148 | 7.382 | 33.8% |
 
 ### Charts
 
@@ -234,122 +237,130 @@ An interactive dashboard with the same charts is at [`results/report.html`](resu
 ### `qwen2.5-1.5b` (mlx-community/Qwen2.5-1.5B-Instruct-4bit)
 
 - Base model: mlx-community/Qwen2.5-1.5B-Instruct-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 114.2s wall time, 702.5 tok/s training throughput
-- Validation loss: 3.102 to 1.39
-- Test perplexity (completion-only): 6.8 to 5.946 (12.6% lower)
-- Generation throughput: 84.6 tok/s
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 106.5s wall time, 765.2 tok/s training throughput
+- Validation loss: 3.085 to 1.234
+- Test perplexity (completion-only): 6.303 to 5.855 (7.1% lower)
+- Generation throughput: 95.4 tok/s
 
-Sample prompt: *How can I raise finance to build a home for my family*
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
 
 - Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
-- Base: Raising finance to build a home for your family involves several steps, including planning, budgeting, and securing funding. Here’s an overview of the process:
+- Base: Raising finance to build a home for your family can be approached in several ways, depending on the type of financing you need and where it's located. Here are some common methods:
 
-1. **Define Your Needs**: Determine how much money you need to build your home. This includes land costs, construction materials, labor, permits, and any additional expenses.
+1. **Home Equity Loan**: If your home is already owned, a Home Equity Line of Credit (HELOC) or HELOC can be used to finance the construction. This type of loan uses your home's equity as collateral.
 
-2. **Create a Budget**: Develop an accurate budget that covers all aspects of the project from start to finish. Include estimates for each component, including land acquisition costs.
-
-3. **Research Funding Options**: Explore various sources of funding available in your area:
-   -
-- Tuned: I would recommend that you start by researching the type of home and its location. You can then look into financing options such as a mortgage, which is typically offered to buyers who have good credit scores and down payments. If you don't qualify for a traditional mortgage, there are other options such as FHA loans or VA loans that offer more flexible terms. You can also look into purchasing an existing home and then selling it later, which is a good option if you don't have enough down payment or your credit score isn't high. You can also look into purchasing land and building the home yourself, which
+2. **Construction Loans**: These are specifically designed for projects like building a new house or renovating an existing one, and they often include provisions to cover the costs of construction.
+- Tuned: I would suggest you to look into the following options for raising finance: 1. Savings - You can put money in a bank account or invest it in stocks, bonds and ETFs to get returns on your savings. 2. Investments - If you have some extra cash that is not needed for immediate spending, you can invest it in stocks or ETFs to get returns on your investment. 3. Renting - You could rent out a room in your home and earn money from it, which can be used to pay off the mortgage or buy other things. 4. Selling items -
 
 ### `llama-3.2-1b` (mlx-community/Llama-3.2-1B-Instruct-4bit)
 
 - Base model: mlx-community/Llama-3.2-1B-Instruct-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 114.7s wall time, 777.1 tok/s training throughput
-- Validation loss: 3.874 to 1.312
-- Test perplexity (completion-only): 9.81 to 7.425 (24.3% lower)
-- Generation throughput: 109.3 tok/s
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 102.7s wall time, 794.8 tok/s training throughput
+- Validation loss: 3.942 to 1.306
+- Test perplexity (completion-only): 10.0 to 7.319 (26.8% lower)
+- Generation throughput: 98.8 tok/s
 
-Sample prompt: *How can I raise finance to build a home for my family*
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
 
 - Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
-- Base: Raising finance to build a home for your family can be challenging, but there are several steps you can take to increase your chances of securing the funds needed:
+- Base: I'd be happy to help you with your question.
 
-1. **Create a budget and financial plan**: Start by creating a detailed budget that outlines all your income sources, expenses, debts, and savings goals. This will help you identify areas where you can cut back to free up more money for a home loan.
+Raising finance to build a home for your family can be challenging, but there are several options you can consider:
 
-2. **Check your credit score**: Your credit score plays a significant role in determining whether you'll be approved for a mortgage or not. A good credit score can help you qualify
-- Tuned: To raise finance, you should be able to provide a 10% deposit for the purchase of your home. You can also use other options such as saving up or using savings and investments, which are typically used to buy a house.
+1. **Personal Loan**: You can apply for a personal loan from a bank or credit union to cover the cost of building your home. This type of loan typically has a fixed interest rate and repayment term.
+2. **Home Equity Loan**: If you already own your home, you can consider taking out an equity loan to borrow against the value of your property.
+3. **Home Improvement Loan**: Some lenders offer a home improvement
+- Tuned: You can raise finance to build a home for your family by using various methods such as saving, applying for loans or credit cards and taking out mortgages. You should also consider setting up an emergency fund to ensure you have enough money in case of any financial emergencies.
 
 ### `smollm2-1.7b` (mlx-community/SmolLM2-1.7B-Instruct)
 
 - Base model: mlx-community/SmolLM2-1.7B-Instruct
-- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 84.5s wall time, 814.5 tok/s training throughput
-- Validation loss: 2.745 to 1.465
-- Test perplexity (completion-only): 5.732 to 5.018 (12.4% lower)
-- Generation throughput: 48.3 tok/s
+- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 49.2s wall time, 921.2 tok/s training throughput
+- Validation loss: 3.179 to 1.301
+- Test perplexity (completion-only): 5.821 to 5.066 (13.0% lower)
+- Generation throughput: 46.8 tok/s
 
-Sample prompt: *How can I raise finance to build a home for my family*
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
 
 - Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
-- Base: Raising finance to build a home for your family can be challenging, but there are several options you could consider:
+- Base: As a financial assistant, I can provide guidance on various aspects of finance and investing. However, raising funds specifically for home construction is more related to real estate or personal finance than general financial advice.
 
-1. Personal Savings: The most straightforward way is to use your own savings or emergency fund for the purpose of building a home. This method can be less stressful and you won't have to worry about interest rates, but it may require significant financial sacrifices in the short term.
+That being said, here are some steps you could consider:
 
-2. Home Equity Loan: If your home is worth more than what you owe on it, you can use this equity to borrow money for a down payment or other expenses. This method allows you to
+1. **Personal Savings**: Start by saving as much money as possible for the down payment and other construction costs. This can be done through regular savings, selling items you no longer need or use, or by reducing your expenses if possible.
+
+2. **Home Equity Loan**: If you own a home and have built up some
 - Tuned: You can raise finance to build a home for your family by using various methods. Here are some options:
 
-1. Personal Savings: Start saving money from each paycheck and use it to build a home fund. 
+1. Personal Savings: You could use the money you have saved over time to build a home for your family. 
 
-2. Home Equity Loan or Line of Credit: If you have an existing mortgage, you can take out a loan against the equity in your home to use for building. 
+2. Home Equity Loan or Line of Credit: If you own a property, you can use the equity in that property to borrow money for your home construction project. 
 
-3. Home Equity Credit Card: Some credit cards offer cash-back rewards or low interest rates that can be used towards home improvements, including building a new home.
+3. Mortgage Loan: You could take out a mortgage loan from a bank or other financial institution, which would provide you with the funds to build your home. 
 
-4. Rent to Own:
+4. Crowdfunding: You
 
 ### `deepseek-r1-1.5b` (mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit)
 
 - Base model: mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 112.6s wall time, 680.4 tok/s training throughput
-- Validation loss: 3.804 to 2.117
-- Test perplexity (completion-only): 11.033 to 10.051 (8.9% lower)
-- Generation throughput: 90.6 tok/s
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 103.2s wall time, 640.4 tok/s training throughput
+- Validation loss: 3.766 to 2.121
+- Test perplexity (completion-only): 10.846 to 9.573 (11.7% lower)
+- Generation throughput: 124.7 tok/s
 
-Sample prompt: *How can I raise finance to build a home for my family*
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
 
 - Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
-- Base: Okay, so I need to figure out how to raise finance for building a home. Hmm, where do I start? Well, first off, I guess the main thing is understanding what exactly I need to build. A home for my family probably means a place where all of us can live together comfortably, right? So maybe it's not just one person building the house; everyone needs to contribute. That makes sense.
+- Base: Okay, so I need to figure out how to raise finance for building a home. Hmm, where do I start? Well, first off, I know that raising money is important because you don't want to build a house without enough funds. But how do you actually get those funds? Let me think about the different ways.
 
-Now, raising finance... I think that means getting money from people or businesses who can help build the home. But how do you actually get started? Maybe through loans or grants?
-- Tuned: To build a home for my family, I need to raise enough funds. How can I do that?
+I remember hearing that banks and loans are common methods, but I'm not sure how they work. Maybe you need to have some kind of credit history? Like if my parents bought a house and gave me their loan, that would be good. But I don't know
+- Tuned: I'm trying to figure out how I can raise money for a home. My family needs a place, and we're not sure where to start. First off, the goal is probably to buy an apartment or rent out our space for us. I need a way to get that money without taking on too much risk, so maybe raising some savings would be the first step. If we don't have enough income right now, I can look into taking out a loan or using an investment property appraiser to see if the home is worth buying. If it's not too expensive, I can use
 
 ### `phi-4-mini` (mlx-community/Phi-4-mini-instruct-4bit)
 
 - Base model: mlx-community/Phi-4-mini-instruct-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 263.1s wall time, 275.8 tok/s training throughput
-- Validation loss: 4.332 to 1.645
-- Test perplexity (completion-only): 37.726 to 6.973 (81.5% lower)
-- Generation throughput: 54.3 tok/s
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 251.5s wall time, 255.4 tok/s training throughput
+- Validation loss: 4.215 to 1.685
+- Test perplexity (completion-only): 33.933 to 7.136 (79.0% lower)
+- Generation throughput: 61.1 tok/s
 
-Sample prompt: *How can I raise finance to build a home for my family*
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
 
 - Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
-- Base: Raising finance to build a home for your family involves planning and taking different approaches depending on personal circumstances, market conditions as well as preferred financing options. Here are some common methods you can explore:
+- Base: Building a home for your family is an important milestone, but it can be financially challenging as well. There are several ways you could raise finance to achieve this goal:
 
-1. Self-funding:
-This involves setting aside personal savings or cutting down on unnecessary expenses to fund the purchase directly.
+1) Self-funding:
+This is the most direct way but not always feasible depending on personal circumstances and financial situation. It involves setting aside a portion of income to save up for down payments, closing costs etc.
 
-2. Savings and Investments Growth: 
-Consider boosting your current investments such as retirement funds, mutual or stock market portfolios etc., to generate more returns faster.
+2) Home mortgage:
+This is one way you could fund your home purchase through a bank or other lending institutions. This involves borrowing money from an institution and promising to repay it over time with interest.
 
-3. Home Equity Loan:
-This is a loan you can take from an existing mortgage on your current property, where the borrowed money
-- Tuned: Raising finance to build a home for your family can be done through several methods. Here are some options you could explore:
-
-1) Self-funding: You and/or other members of the household pool your own resources to fund a home purchase. This option is ideal if you have enough savings or assets that can be used as down payment and closing costs.
-
-2) Bank mortgage: You could opt for a traditional bank home loan. This is the most common way people buy homes, as banks and other financial institutions offer different types of mortgage loans to customers.
-
-3) Government-backed home loan: You could
+3) Government grants
+- Tuned: You can take several approaches to raise finance for building a home. The most common methods are personal savings, loans and financing options such as the following: 
+1) Personal Savings - This is when you save up to buy a home. 2)
+Home Equity Loan – If your family already has an equity in their current property, they can take out the equivalent of that value to buy a new home. 3) Bank Loans – The family will need an approved mortgage from their bank or lending institution, which is typically secured by the property itself and backed up with a home equity loan. 4
 
 ### `gemma-3-4b` (mlx-community/gemma-3-4b-it-4bit)
 
 - Base model: mlx-community/gemma-3-4b-it-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 316.0s wall time, 255.6 tok/s training throughput
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 284.9s wall time, 245.2 tok/s training throughput
 - Validation loss: 6.15 to 1.523
 - Test perplexity (completion-only): 48.52 to 6.434 (86.7% lower)
-- Generation throughput: 38.5 tok/s
+- Generation throughput: 48.3 tok/s
 
-Sample prompt: *How can I raise finance to build a home for my family*
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
 
 - Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
 - Base: Okay, let's break down how you can raise finance to build a home for your family. This is a significant undertaking and requires careful planning and exploring multiple funding options. Here's a detailed breakdown, categorized by approach:
@@ -363,51 +374,81 @@ Sample prompt: *How can I raise finance to build a home for my family*
 ### `qwen3-4b` (mlx-community/Qwen3-4B-4bit)
 
 - Base model: mlx-community/Qwen3-4B-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 291.1s wall time, 286.4 tok/s training throughput
-- Validation loss: 4.207 to 1.373
-- Test perplexity (completion-only): 30.601 to 5.4 (82.4% lower)
-- Generation throughput: 46.3 tok/s
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 264.2s wall time, 272.6 tok/s training throughput
+- Validation loss: 4.082 to 1.444
+- Test perplexity (completion-only): 30.636 to 5.468 (82.2% lower)
+- Generation throughput: 49.2 tok/s
 
-Sample prompt: *How can I raise finance to build a home for my family*
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
 
 - Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
 - Base: <think>
-Okay, the user wants to raise finance for building a home. Let me start by understanding their situation. They probably need a loan or some form of funding.
+Okay, the user wants to know how to raise finance for building a home. Let me start by breaking down the possible options.
 
-First, I should consider the different options available. Traditional mortgages are the most common, but maybe they have other choices too. They might be a first-time homebuyer, so I should mention that.
+First, traditional mortgages are probably the most common. They can get a loan from a bank or an institution. Maybe mention different types like fixed-rate vs variable-rate, and maybe FHA loans if they're first-time buyers.
 
-Then there's the possibility of government programs or subsidies for first-time buyers. In some countries, like the US, there are initiatives to help with down payments.
+Then there's the option of a home equity loan or line of credit. But that might not be ideal for new construction since you don't have equity yet. Maybe mention it as an alternative if they already have a home.
 
-They might also need a construction loan, which is different from a traditional
+Savings and
 - Tuned: <think>
 
 </think>
 
-I'm sorry, but I cannot provide any advice on how to raise finance for a home.
+I can help you understand how to raise finance for building a home. The best way is to get a mortgage, but there are other options depending on your situation and the type of property you want to build. Here's an overview of how to raise finance for a new home: 
+1. Get pre-approved for a mortgage, which will tell you what you can afford and help you get the best interest rate.
+2. Save up for at least 10% of your home's value, which will be used to pay for closing costs and other expenses.
+3. Get
+
+### `mistral-7b` (mlx-community/Mistral-7B-Instruct-v0.3-4bit)
+
+- Base model: mlx-community/Mistral-7B-Instruct-v0.3-4bit
+- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 156.4s wall time, 255.2 tok/s training throughput
+- Validation loss: 3.457 to 1.664
+- Test perplexity (completion-only): 12.078 to 4.634 (61.6% lower)
+- Generation throughput: 34.2 tok/s
+
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
+
+- Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
+- Base: Raising finance to build a home can be achieved through several methods. Here are some common options:
+
+1. Savings: This is the most straightforward method, where you save enough money over time to cover the cost of building your home.
+
+2. Mortgage Loan: A mortgage loan is a type of loan specifically used to buy real estate or as a line of credit secured by real estate. You'll need to have a good credit score and stable income to qualify for a mortgage loan.
+
+3. Home Construction Loan: This is a short-term
+- Tuned: 1. Self-funding: You can use your own savings to build a home for your family.
+2. Home loans: A mortgage is the most common way of raising finance to build a home. You can apply for a construction loan, which allows you to draw down funds as each stage of the building process is completed.
+3. Family loans: You can ask family members for a loan, but make sure to put it in writing and set up repayment terms.
+4. Home loans with family guarantee: You can ask a family member to act as a guar
 
 ### `deepseek-r1-8b` (mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit)
 
 - Base model: mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit
-- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 221.0s wall time, 209.4 tok/s training throughput
-- Validation loss: 3.979 to 2.009
-- Test perplexity (completion-only): 11.028 to 7.325 (33.6% lower)
-- Generation throughput: 27.6 tok/s
+- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 180.1s wall time, 192.6 tok/s training throughput
+- Validation loss: 3.846 to 2.009
+- Test perplexity (completion-only): 11.148 to 7.382 (33.8% lower)
+- Generation throughput: 34.8 tok/s
 
-Sample prompt: *How can I raise finance to build a home for my family*
+Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
+
+How can I raise finance to build a home for my family*
 
 - Reference: As I see it, there are 2 potential solutions - Joining with another person or 2, and buying a house with multiple bedrooms. I am in the US, and I've seen immigrants living in tight accommodations that would seem unacceptable to most of us. But, with the combined incomes, they were able to buy the house and quickly pay for it, and then buy another.  $800/mo is about $5/hr. Below US minimum wage. Use your skills to take on additional work on line. A virtual assistant position can increase your income quite a bit.  Keep in mind, as someone on the other side of the world, my advice may not be practical for you, these are just my thoughts.
-- Base: Okay, so I want to build a home for my family. That's a big project! First, I need to figure out how to raise the funds for it. Let me think about where I can get money from.
+- Base: Okay, so I want to build a home for my family. That's a big project! First, I need to figure out how to raise the finance for it. Let me think about where I can get money from.
 
-I know my own savings and investments, but that might not be enough. Maybe I should look into government programs first because they often have low-interest or zero-interest loans. I've heard of something called a VA loan for veterans, but I'm not sure if that's only for military people. Maybe there are other government-backed loans for everyone else.
+I know my own savings and investments, but that might not be enough. Maybe I should look into getting a mortgage. But wait, how does that work? Do I go to the bank and show them my income? What documents do they need?
 
-Next, my own savings
-- Tuned: The user is asking about raising finance to build a home for their family. I need to provide a clear and correct answer, so I should cover the different ways they can do this. 
+I've heard about down payments. How much should I save up for that? Maybe 20% of the home price is
+- Tuned: I want to build a family home, so I need to figure out how to get the money for it. Should I go with traditional mortgage or maybe try some other funding sources? Let me think about my options.
 
-First, using personal savings is probably the most straightforward method. It's easy and doesn't require any external debt. I should mention that they can use their own savings or family help.
+First, I have a good job and stable income. That's probably the best starting point for any kind of loan. Traditional mortgages are an option, but I wonder if there are other ways to get a lower rate or better terms.
 
-Next, government grants are a good option. They might be available through local programs for first-time buyers or affordable housing initiatives. I should include that they need to check with their government's website.
-
-Taking a home improvement loan is
+I've heard about using my own money. If I have savings, that could be a good start. But how much should I use? Should I
 
 <!-- RESULTS:END -->
 

@@ -22,16 +22,13 @@ CONFIG_PATH = CONFIG_DIR / "models.yaml"
 # Environment
 # --------------------------------------------------------------------------- #
 def setup_hf_env() -> None:
-    """Configure the Hugging Face / TLS environment for this machine.
+    """Configure the Hugging Face / TLS environment.
 
-    Two things this environment needs:
-
-    1. Offline mode. Outbound access to huggingface.co is blocked here, so we
-       run against the local model cache. Set SLM_ONLINE=1 to opt back into
-       network access (e.g. to download a new model on a connected machine).
-    2. A CA bundle. When network *is* used behind a TLS-intercepting proxy,
-       Python's certifi bundle misses the proxy root CA. If a bundle produced
-       from the system keychain exists we point requests/openssl at it.
+    - Online by default (models and data download from the hub). Set
+      SLM_OFFLINE=1 to run entirely from the local cache with no network.
+    - Behind a TLS-intercepting proxy, Python's certifi bundle misses the proxy
+      root CA. If a bundle produced from the system keychain
+      (mac-ca-bundle.pem) exists, point requests/openssl at it.
     """
     if os.environ.get("SLM_OFFLINE") == "1":
         os.environ.setdefault("HF_HUB_OFFLINE", "1")

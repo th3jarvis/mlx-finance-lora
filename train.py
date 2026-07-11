@@ -2,13 +2,14 @@
 
 For each selected model this script:
   1. writes an mlx-lm LoRA config YAML from configs/models.yaml,
-  2. runs `mlx_lm.lora` (offline against the local model cache),
+  2. runs `mlx_lm.lora` (downloading the model if needed, or from the cache),
   3. parses the training log for final validation loss and throughput,
   4. saves the adapter to adapters/<name>/ and metrics to results/<name>_train.json.
 
 Usage:
-    python train.py                 # all enabled models
-    python train.py --model qwen2.5-3b
+    python train.py                    # all enabled models
+    python train.py --model qwen2.5-1.5b
+    python train.py --model all --seed 43   # per-seed run for benchmarking
 """
 
 from __future__ import annotations

@@ -186,6 +186,23 @@ completed/failed runs is printed at the end). Re-running is cheap to extend:
 add seeds to `benchmark.seeds`, or raise `train.iters` and `dataset.max_samples`
 for a heavier benchmark. Nine models times three seeds is roughly a two-hour run.
 
+## Trained adapters and publishing
+
+The fine-tuned weights are **LoRA adapters** (not full models), written to
+`outputs/adapters/<model>/[seed<N>/]adapters.safetensors` (~10 MB each). They are
+gitignored: weights do not belong in git. To share them, publish to the Hugging
+Face Hub:
+
+```bash
+uv run slm-push --dry-run --seed 42   # preview what would be uploaded
+uv run slm-push --seed 42             # upload each adapter to <you>/finance-lora-<model>
+```
+
+`slm-push` needs a Hugging Face **write** token (`uv run hf auth login`); the
+repo prefix and visibility are set in the `publish` config section, and each
+upload includes a generated model card. To instead produce a standalone merged
+model, `uv run slm-fuse --model <name>` writes it to `outputs/fused_models/`.
+
 ## Development
 
 ```bash
@@ -502,8 +519,8 @@ slm-training/
 ```
 
 The scripts are also installed as console commands: `slm-prepare`,
-`slm-train`, `slm-evaluate`, `slm-compare`, `slm-report`, `slm-fuse` and
-`slm-generate` (run any of them with `uv run <command>`).
+`slm-train`, `slm-evaluate`, `slm-compare`, `slm-report`, `slm-fuse`,
+`slm-generate` and `slm-push` (run any of them with `uv run <command>`).
 
 ## Limitations
 

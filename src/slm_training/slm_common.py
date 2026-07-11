@@ -80,6 +80,7 @@ _REQUIRED = {
         "repetition_context_size",
     ],
     "generate": ["max_tokens", "temperature", "repetition_penalty", "repetition_context_size"],
+    "publish": ["repo_prefix", "private"],
 }
 
 

@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "slm-training"
-version = "0.3.0"
+version = "0.4.0"
 description = "Financial instruction fine-tuning of small language models with LoRA on Apple MLX"
 readme = "README.md"
 license = { file = "LICENSE" }
@@ -45,6 +45,7 @@ slm-compare = "slm_training.compare:main"
 slm-report = "slm_training.report:main"
 slm-fuse = "slm_training.fuse:main"
 slm-generate = "slm_training.generate:main"
+slm-push = "slm_training.publish:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/slm_training"]

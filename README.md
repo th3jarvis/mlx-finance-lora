@@ -60,15 +60,15 @@ That runs `uv sync` and then the four stages end to end. To run stages
 individually:
 
 ```bash
-uv run slm-prepare             # build data/{train,valid,test}.jsonl
+uv run slm-prepare             # build outputs/data/{train,valid,test}.jsonl
 uv run slm-train    --model all     # or --model qwen2.5-1.5b
 uv run slm-evaluate --model all
 uv run slm-compare                  # comparison.md, charts + README
-uv run slm-report                   # charts + results/report.html only
+uv run slm-report                   # charts + docs/report.html only
 ```
 
 `compare.py` calls `report.py` for you, so the bar charts and the
-`results/report.html` dashboard are produced as part of the normal run.
+`docs/report.html` dashboard are produced as part of the normal run.
 
 Chat with a fine-tuned model:
 
@@ -81,7 +81,7 @@ uv run slm-generate --model qwen2.5-1.5b --base     # base model, no adapter
 Merge an adapter into a standalone model:
 
 ```bash
-uv run slm-fuse --model qwen2.5-1.5b     # writes fused_models/qwen2.5-1.5b/
+uv run slm-fuse --model qwen2.5-1.5b     # writes outputs/fused_models/qwen2.5-1.5b/
 ```
 
 ## Configuration
@@ -248,15 +248,15 @@ Fine-tuning financial instruction data with LoRA on Apple MLX. Perplexity is mea
 
 ### Charts
 
-![Test perplexity: base vs fine-tuned](results/chart_perplexity.svg)
+![Test perplexity: base vs fine-tuned](docs/chart_perplexity.svg)
 
-![Perplexity reduction](results/chart_reduction.svg)
+![Perplexity reduction](docs/chart_reduction.svg)
 
-![Training wall time](results/chart_traintime.svg)
+![Training wall time](docs/chart_traintime.svg)
 
-![Generation throughput](results/chart_throughput.svg)
+![Generation throughput](docs/chart_throughput.svg)
 
-An interactive dashboard with the same charts is at [`results/report.html`](results/report.html).
+An interactive dashboard with the same charts is at [`docs/report.html`](docs/report.html).
 
 ### Per-model detail
 
@@ -489,7 +489,7 @@ slm-training/
     train.py              LoRA fine-tuning driver (per model)
     evaluate.py           perplexity, throughput, sample generations
     compare.py            builds the comparison report, injects into README
-    report.py             renders bar charts (SVG) and results/report.html
+    report.py             renders bar charts (SVG) and docs/report.html
     fuse.py               merge a LoRA adapter into a standalone model
     generate.py           chat with a fine-tuned model
     slm_common.py         shared config / path / environment helpers
@@ -497,7 +497,8 @@ slm-training/
   tests/                  pytest unit tests
   run_all.sh              end-to-end pipeline (single run per model)
   benchmark.sh            multi-seed benchmark (mean/std across seeds)
-  data/  adapters/  results/  fused_models/
+  docs/                   published report: charts, comparison.md, report.html (tracked)
+  outputs/                generated run artifacts: data, adapters, results, fused_models (gitignored)
 ```
 
 The scripts are also installed as console commands: `slm-prepare`,

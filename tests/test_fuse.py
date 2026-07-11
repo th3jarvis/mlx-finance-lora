@@ -27,7 +27,7 @@ def _fake_run_factory(returncode, write_files):
 
 
 def _prep_adapter(iso, name):
-    (iso / "adapters" / name).mkdir()
+    (iso / "outputs" / "adapters" / name).mkdir()
 
 
 def test_fuse_one_success(iso, monkeypatch, cfg):
@@ -35,7 +35,7 @@ def test_fuse_one_success(iso, monkeypatch, cfg):
     _prep_adapter(iso, entry["name"])
     monkeypatch.setattr(subprocess, "run", _fake_run_factory(0, True))
     fuse.fuse_one(entry)
-    assert (iso / "fused_models" / entry["name"] / "model.safetensors").exists()
+    assert (iso / "outputs" / "fused_models" / entry["name"] / "model.safetensors").exists()
 
 
 def test_fuse_one_nonzero_but_written_is_ok(iso, monkeypatch, capsys, cfg):

@@ -184,20 +184,30 @@ def sampler_from(section: dict) -> dict:
 
 
 # --------------------------------------------------------------------------- #
-# Paths
+# Paths. Derived from ROOT at call time so tests can redirect via monkeypatch.
+#   outputs/  -> generated run artifacts (gitignored)
+#   docs/     -> published report: charts, comparison.md, report.html (tracked)
 # --------------------------------------------------------------------------- #
 def adapter_dir(name: str, seed: int | None = None) -> Path:
-    base = ROOT / "adapters" / name
+    base = ROOT / "outputs" / "adapters" / name
     return base if seed is None else base / f"seed{seed}"
 
 
 def results_path(name: str, suffix: str = ".json", seed: int | None = None) -> Path:
     stem = name if seed is None else f"{name}_s{seed}"
-    return ROOT / "results" / f"{stem}{suffix}"
+    return ROOT / "outputs" / "results" / f"{stem}{suffix}"
 
 
 def data_dir() -> Path:
-    return ROOT / "data"
+    return ROOT / "outputs" / "data"
+
+
+def fused_dir() -> Path:
+    return ROOT / "outputs" / "fused_models"
+
+
+def docs_dir() -> Path:
+    return ROOT / "docs"
 
 
 # --------------------------------------------------------------------------- #
@@ -226,8 +236,9 @@ def load_model_result(name: str) -> dict[str, Any] | None:
 
     # Match per-seed eval results (<name>_s<seed>.json) but not the training
     # metrics files (<name>_s<seed>_train.json).
+    results_root = results_path(name).parent
     seed_files = sorted(
-        p for p in (ROOT / "results").glob(f"{name}_s*.json") if not p.name.endswith("_train.json")
+        p for p in results_root.glob(f"{name}_s*.json") if not p.name.endswith("_train.json")
     )
     if seed_files:
         runs = [json.loads(p.read_text()) for p in seed_files]

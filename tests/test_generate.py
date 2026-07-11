@@ -24,7 +24,7 @@ def _patch(monkeypatch, fake_lm):
 def test_single_prompt_with_adapter(iso, fake_lm, monkeypatch, enabled_names):
     name = enabled_names[0]
     cap = _patch(monkeypatch, fake_lm)
-    (iso / "adapters" / name).mkdir()
+    (iso / "outputs" / "adapters" / name).mkdir()
     monkeypatch.setattr(sys, "argv", ["generate.py", "--model", name, "--prompt", "What is X?"])
     generate.main()
     assert len(cap) == 1
@@ -49,7 +49,7 @@ def test_missing_adapter_falls_back_to_base(iso, fake_lm, monkeypatch, enabled_n
 def test_repl_loop(iso, fake_lm, monkeypatch, enabled_names):
     name = enabled_names[0]
     cap = _patch(monkeypatch, fake_lm)
-    (iso / "adapters" / name).mkdir()
+    (iso / "outputs" / "adapters" / name).mkdir()
     answers = iter(["What is a bond?", "", "exit"])
     monkeypatch.setattr("builtins.input", lambda prompt="": next(answers))
     monkeypatch.setattr(sys, "argv", ["generate.py", "--model", name])
@@ -59,7 +59,7 @@ def test_repl_loop(iso, fake_lm, monkeypatch, enabled_names):
 
 def test_repl_eof(iso, fake_lm, monkeypatch, enabled_names):
     _patch(monkeypatch, fake_lm)
-    (iso / "adapters" / enabled_names[0]).mkdir()
+    (iso / "outputs" / "adapters" / enabled_names[0]).mkdir()
 
     def _raise(prompt=""):
         raise EOFError

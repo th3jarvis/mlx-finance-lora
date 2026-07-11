@@ -53,10 +53,12 @@ def test_setup_hf_env_offline_opt_in(monkeypatch, tmp_path):
 
 def test_path_helpers(monkeypatch, tmp_path):
     monkeypatch.setattr(C, "ROOT", tmp_path)
-    assert C.adapter_dir("m") == tmp_path / "adapters" / "m"
-    assert C.results_path("m") == tmp_path / "results" / "m.json"
+    assert C.adapter_dir("m") == tmp_path / "outputs" / "adapters" / "m"
+    assert C.results_path("m") == tmp_path / "outputs" / "results" / "m.json"
     assert C.results_path("m", "_train.json").name == "m_train.json"
-    assert C.data_dir() == tmp_path / "data"
+    assert C.data_dir() == tmp_path / "outputs" / "data"
+    assert C.fused_dir() == tmp_path / "outputs" / "fused_models"
+    assert C.docs_dir() == tmp_path / "docs"
 
 
 def test_load_yaml_reads_side_files():
@@ -65,8 +67,7 @@ def test_load_yaml_reads_side_files():
 
 def test_seeded_paths(monkeypatch, tmp_path):
     monkeypatch.setattr(C, "ROOT", tmp_path)
-    assert C.adapter_dir("m") == tmp_path / "adapters" / "m"
-    assert C.adapter_dir("m", 42) == tmp_path / "adapters" / "m" / "seed42"
+    assert C.adapter_dir("m", 42) == tmp_path / "outputs" / "adapters" / "m" / "seed42"
     assert C.results_path("m", ".json", 42).name == "m_s42.json"
 
 

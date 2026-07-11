@@ -22,7 +22,7 @@ def fuse_one(model_entry: dict) -> None:
     adapter = C.adapter_dir(name)
     if not adapter.exists():
         raise SystemExit(f"No adapter at {adapter}. Run train.py first.")
-    out = C.ROOT / "fused_models" / name
+    out = C.fused_dir() / name
     out.mkdir(parents=True, exist_ok=True)
     cmd = [
         sys.executable,

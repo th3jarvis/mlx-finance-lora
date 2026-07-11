@@ -68,7 +68,7 @@ def test_build_report_multi_seed(iso):
 
 def test_config_summary_includes_data_size(iso, write_jsonl):
     for split in ("train", "valid", "test"):
-        write_jsonl(iso / "data" / f"{split}.jsonl", [{"messages": []}] * 3)
+        write_jsonl(iso / "outputs" / "data" / f"{split}.jsonl", [{"messages": []}] * 3)
     lines = compare._config_summary(C.load_config())  # real config: dataset + seeds
     text = "\n".join(lines)
     assert "finance-alpaca" in text and "train 3" in text and "Seeds: 3" in text
@@ -104,12 +104,12 @@ def test_main_with_results(iso, monkeypatch, enabled_names):
     (iso / "README.md").write_text(f"{START}\n{END}")
     monkeypatch.setattr("sys.argv", ["compare.py"])
     compare.main()
-    assert (iso / "results" / "comparison.md").exists()
-    assert (iso / "results" / "chart_perplexity.svg").exists()
+    assert (iso / "docs" / "comparison.md").exists()
+    assert (iso / "docs" / "chart_perplexity.svg").exists()
 
 
 def test_main_without_results_skips_charts(iso, monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["compare.py"])
     compare.main()  # report.build raises SystemExit -> caught
     assert "Skipping charts" in capsys.readouterr().out
-    assert (iso / "results" / "comparison.md").exists()
+    assert (iso / "docs" / "comparison.md").exists()

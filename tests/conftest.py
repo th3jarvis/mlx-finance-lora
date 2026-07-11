@@ -52,7 +52,8 @@ def iso(tmp_path, monkeypatch):
     """
     monkeypatch.setattr(C, "ROOT", tmp_path)
     for sub in ("data", "adapters", "results", "fused_models"):
-        (tmp_path / sub).mkdir()
+        (tmp_path / "outputs" / sub).mkdir(parents=True)
+    (tmp_path / "docs").mkdir()
     return tmp_path
 
 

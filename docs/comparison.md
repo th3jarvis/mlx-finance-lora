@@ -23,15 +23,15 @@ Fine-tuning financial instruction data with LoRA on Apple MLX. Perplexity is mea
 
 ### Charts
 
-![Test perplexity: base vs fine-tuned](results/chart_perplexity.svg)
+![Test perplexity: base vs fine-tuned](docs/chart_perplexity.svg)
 
-![Perplexity reduction](results/chart_reduction.svg)
+![Perplexity reduction](docs/chart_reduction.svg)
 
-![Training wall time](results/chart_traintime.svg)
+![Training wall time](docs/chart_traintime.svg)
 
-![Generation throughput](results/chart_throughput.svg)
+![Generation throughput](docs/chart_throughput.svg)
 
-An interactive dashboard with the same charts is at [`results/report.html`](results/report.html).
+An interactive dashboard with the same charts is at [`docs/report.html`](docs/report.html).
 
 ### Per-model detail
 

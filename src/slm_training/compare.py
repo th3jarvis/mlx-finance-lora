@@ -127,16 +127,16 @@ def build_report(cfg) -> str:
     charts_section = [
         "### Charts",
         "",
-        "![Test perplexity: base vs fine-tuned](results/chart_perplexity.svg)",
+        "![Test perplexity: base vs fine-tuned](docs/chart_perplexity.svg)",
         "",
-        "![Perplexity reduction](results/chart_reduction.svg)",
+        "![Perplexity reduction](docs/chart_reduction.svg)",
         "",
-        "![Training wall time](results/chart_traintime.svg)",
+        "![Training wall time](docs/chart_traintime.svg)",
         "",
-        "![Generation throughput](results/chart_throughput.svg)",
+        "![Generation throughput](docs/chart_throughput.svg)",
         "",
         "An interactive dashboard with the same charts is at "
-        "[`results/report.html`](results/report.html).",
+        "[`docs/report.html`](docs/report.html).",
         "",
     ]
 
@@ -175,6 +175,8 @@ def inject_into_readme(report: str) -> None:
 
 def main() -> None:
     cfg = C.load_config()
+    docs = C.docs_dir()
+    docs.mkdir(parents=True, exist_ok=True)
 
     # Generate the bar charts first so the markdown can reference them.
     try:
@@ -182,13 +184,13 @@ def main() -> None:
 
         charts, results = report.build(cfg)
         for name, svg in charts.items():
-            (C.ROOT / "results" / f"{name}.svg").write_text(svg)
+            (docs / f"{name}.svg").write_text(svg)
         report.write_html(charts, results)
     except SystemExit as exc:
         print(f"Skipping charts: {exc}")
 
     md = build_report(cfg)
-    out = C.results_path("comparison", ".md")
+    out = docs / "comparison.md"
     out.write_text(md)
     print(f"Wrote {out}")
     inject_into_readme(md)

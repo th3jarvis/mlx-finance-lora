@@ -80,8 +80,8 @@ def test_build_and_main_write_outputs(iso, monkeypatch, enabled_names):
         "chart_throughput.svg",
         "report.html",
     ):
-        assert (iso / "results" / f).exists()
-    html = (iso / "results" / "report.html").read_text()
+        assert (iso / "docs" / f).exists()
+    html = (iso / "docs" / "report.html").read_text()
     assert enabled_names[0] in html and report.PAGE_BG in html
 
 

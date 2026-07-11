@@ -14,7 +14,7 @@ seed: 42
 dataset:
   source: hf                        # "hf" (download hf_repo) or "bundled" (local seed)
   hf_repo: gbharti/finance-alpaca   # real financial instruction dataset
-  bundled: data/finance_seed.jsonl  # generated fallback if the hub is unreachable
+  bundled: outputs/data/finance_seed.jsonl  # generated fallback if the hub is unreachable
   numeric_per_type: 45              # generated numeric problems per template (bundled only)
   max_samples: 3000                 # cap total examples (null = use all)
   valid_frac: 0.10

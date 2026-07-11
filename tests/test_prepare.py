@@ -10,14 +10,15 @@ from slm_training import slm_common as C
 
 
 def _splits_exist(iso):
-    return all((iso / "data" / f"{s}.jsonl").exists() for s in ("train", "valid", "test"))
+    data = iso / "outputs" / "data"
+    return all((data / f"{s}.jsonl").exists() for s in ("train", "valid", "test"))
 
 
 def test_main_bundled(iso, monkeypatch):
     monkeypatch.setattr(sys, "argv", ["prepare_data.py", "--source", "bundled"])
     prepare_data.main()
     assert _splits_exist(iso)
-    assert (iso / "data" / "finance_seed.jsonl").exists()
+    assert (iso / "outputs" / "data" / "finance_seed.jsonl").exists()
 
 
 def test_main_hf_fallback_to_bundled(iso, monkeypatch):
@@ -54,7 +55,7 @@ def test_main_respects_max_samples(iso, tmp_path, monkeypatch):
     )
     prepare_data.main()
     total = sum(
-        len((iso / "data" / f"{s}.jsonl").read_text().splitlines())
+        len((iso / "outputs" / "data" / f"{s}.jsonl").read_text().splitlines())
         for s in ("train", "valid", "test")
     )
     assert total == 12

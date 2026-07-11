@@ -1,17 +1,17 @@
 """Render the model comparison as bar charts.
 
-Reads results/<name>.json for every trained model and produces:
-  - results/chart_perplexity.svg     base vs tuned test perplexity (grouped)
-  - results/chart_reduction.svg      perplexity reduction (%)
-  - results/chart_traintime.svg      training wall time (s)
-  - results/chart_throughput.svg     generation throughput (tok/s)
-  - results/report.html              self-contained dashboard with all charts
+Reads the per-model results and writes the published report into docs/:
+  - docs/chart_perplexity.svg     base vs tuned test perplexity (grouped)
+  - docs/chart_reduction.svg      perplexity reduction (%)
+  - docs/chart_traintime.svg      training wall time (s)
+  - docs/chart_throughput.svg     generation throughput (tok/s)
+  - docs/report.html              self-contained dashboard with all charts
 
 Charts are hand-written SVG: no matplotlib, no network, fully offline. GitHub
 renders the standalone SVG files, so they can be embedded in the README.
 
 Usage:
-    python report.py
+    slm-report
 """
 
 from __future__ import annotations
@@ -274,16 +274,19 @@ def write_html(charts: dict[str, str], results: list[dict]) -> None:
     {rows}
   </table>
 </div></body></html>"""
-    out = C.ROOT / "results" / "report.html"
+    out = C.docs_dir() / "report.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(doc)
     print(f"Wrote {out}")
 
 
 def main() -> None:
     cfg = C.load_config()
+    docs = C.docs_dir()
+    docs.mkdir(parents=True, exist_ok=True)
     charts, results = build(cfg)
     for name, svg in charts.items():
-        path = C.ROOT / "results" / f"{name}.svg"
+        path = docs / f"{name}.svg"
         path.write_text(svg)
         print(f"Wrote {path}")
     write_html(charts, results)

@@ -63,16 +63,16 @@ def test_train_one_success(iso, monkeypatch, cfg):
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: FakePopen(LOG))
     m = train.train_one(cfg["models"][0], cfg)
     assert m["final_val_loss"] == 0.4
-    assert (iso / "results" / f"{name}_train.json").exists()
-    assert (iso / "results" / f"{name}_train.log").exists()
+    assert (iso / "outputs" / "results" / f"{name}_train.json").exists()
+    assert (iso / "outputs" / "results" / f"{name}_train.log").exists()
 
 
 def test_train_one_with_seed(iso, monkeypatch, cfg):
     name = cfg["models"][0]["name"]
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: FakePopen(LOG))
     train.train_one(cfg["models"][0], cfg, seed=42)
-    assert (iso / "adapters" / name / "seed42").exists()
-    assert (iso / "results" / f"{name}_s42_train.json").exists()
+    assert (iso / "outputs" / "adapters" / name / "seed42").exists()
+    assert (iso / "outputs" / "results" / f"{name}_s42_train.json").exists()
 
 
 def test_train_one_failure_raises(iso, monkeypatch, cfg):
@@ -82,7 +82,7 @@ def test_train_one_failure_raises(iso, monkeypatch, cfg):
 
 
 def test_main_runs(iso, monkeypatch, write_jsonl, enabled_names):
-    write_jsonl(iso / "data" / "train.jsonl", [{"messages": []}])
+    write_jsonl(iso / "outputs" / "data" / "train.jsonl", [{"messages": []}])
     seen = []
     monkeypatch.setattr(train, "train_one", lambda m, cfg, seed=None: seen.append(m["name"]))
     monkeypatch.setattr(sys, "argv", ["train.py", "--model", "all"])
@@ -97,7 +97,7 @@ def test_main_without_data_raises(iso, monkeypatch):
 
 
 def test_main_no_models_raises(iso, monkeypatch, write_jsonl):
-    write_jsonl(iso / "data" / "train.jsonl", [{"messages": []}])
+    write_jsonl(iso / "outputs" / "data" / "train.jsonl", [{"messages": []}])
     monkeypatch.setattr(C, "select_models", lambda cfg, name: [])
     monkeypatch.setattr(sys, "argv", ["train.py"])
     with pytest.raises(SystemExit):

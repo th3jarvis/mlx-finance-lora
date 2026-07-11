@@ -475,13 +475,24 @@ slm-training/
 
 ## Limitations
 
-- The bundled dataset is compact and template-heavy by design, so tuned models
-  learn the answer format strongly. For production use, swap in a larger, more
-  diverse financial corpus.
-- Perplexity reduction shows the model has learned the target style and content;
-  it is not a substitute for a task-specific accuracy benchmark.
-- Numeric answers can still contain small arithmetic slips: fine-tuning teaches
-  format and reasoning patterns, not exact calculator behaviour.
+This is a reproducible **demonstration**, not a rigorous leaderboard. Read the
+numbers as relative, same-recipe signal rather than an authoritative benchmark.
+
+- **Scale is tuned for speed.** The reference run caps `gbharti/finance-alpaca`
+  at `dataset.max_samples: 3000` and trains for `iters: 120`. That is enough to
+  show clear per-model movement but is well short of a full fine-tune. For a
+  serious comparison, raise `max_samples` (up to the full ~68k) and `iters`,
+  which the config supports directly.
+- **Perplexity is a proxy, not task accuracy.** Lower completion perplexity means
+  the model predicts the reference answers more confidently; it does not measure
+  factual correctness. A real benchmark would add task-specific metrics (for
+  example graded answer accuracy) and report variance across several seeds.
+- **Single configuration.** All models share one LoRA recipe (rank, layers,
+  learning rate, apart from Mistral's lower rate). Per-model tuning would change
+  the ranking; treat the table as a starting point, not a final verdict.
+- **The offline bundled dataset is small and template-heavy** by design. It
+  exists for deterministic, network-free runs and is not meant for benchmarking;
+  use the Hugging Face source for anything comparative.
 
 ## Contributing
 

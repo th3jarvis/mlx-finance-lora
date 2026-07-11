@@ -4,7 +4,7 @@ The fused model lives in fused_models/<name>/ and can be loaded directly with
 mlx_lm (no adapter needed) or served.
 
 Usage:
-    python fuse.py --model qwen2.5-3b
+    python fuse.py --model qwen2.5-1.5b
 """
 
 from __future__ import annotations

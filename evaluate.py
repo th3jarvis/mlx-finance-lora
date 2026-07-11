@@ -10,7 +10,7 @@ metrics produced by train.py.
 
 Usage:
     python evaluate.py                 # all enabled models
-    python evaluate.py --model qwen2.5-3b
+    python evaluate.py --model qwen2.5-1.5b
 """
 
 from __future__ import annotations

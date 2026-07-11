@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Build a CA bundle that includes the macOS keychain roots (including any
-# TLS-intercepting proxy CA) on top of certifi's bundle. Only needed when using
-# Hugging Face network access (SLM_ONLINE=1) behind such a proxy. Offline runs
-# against the local model cache do not need this.
+# TLS-intercepting proxy CA) on top of certifi's bundle. Only needed for Hugging
+# Face network access behind such a proxy. Offline runs (SLM_OFFLINE=1) against
+# the local cache do not need this.
 #
 # Output: mac-ca-bundle.pem  (auto-detected by slm_common.setup_hf_env)
 set -euo pipefail

@@ -1,9 +1,9 @@
 """Chat with a fine-tuned model (base + LoRA adapter).
 
 Usage:
-    python generate.py --model qwen2.5-3b --prompt "What is a REIT?"
-    python generate.py --model qwen2.5-3b            # interactive REPL
-    python generate.py --model qwen2.5-3b --base     # skip adapter (base model)
+    python generate.py --model qwen2.5-1.5b --prompt "What is a REIT?"
+    python generate.py --model qwen2.5-1.5b            # interactive REPL
+    python generate.py --model qwen2.5-1.5b --base     # skip adapter (base model)
 """
 
 from __future__ import annotations

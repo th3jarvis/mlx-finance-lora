@@ -17,8 +17,8 @@ import argparse
 import json
 import random
 
-import finance_dataset
-import slm_common as C
+from . import finance_dataset
+from . import slm_common as C
 
 
 def _to_messages(instruction: str, output: str, system: str) -> dict:

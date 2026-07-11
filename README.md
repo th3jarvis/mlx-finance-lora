@@ -60,11 +60,11 @@ That runs `uv sync` and then the four stages end to end. To run stages
 individually:
 
 ```bash
-uv run python prepare_data.py             # build data/{train,valid,test}.jsonl
-uv run python train.py    --model all     # or --model qwen2.5-1.5b
-uv run python evaluate.py --model all
-uv run python compare.py                  # comparison.md, charts + README
-uv run python report.py                   # charts + results/report.html only
+uv run slm-prepare             # build data/{train,valid,test}.jsonl
+uv run slm-train    --model all     # or --model qwen2.5-1.5b
+uv run slm-evaluate --model all
+uv run slm-compare                  # comparison.md, charts + README
+uv run slm-report                   # charts + results/report.html only
 ```
 
 `compare.py` calls `report.py` for you, so the bar charts and the
@@ -73,15 +73,15 @@ uv run python report.py                   # charts + results/report.html only
 Chat with a fine-tuned model:
 
 ```bash
-uv run python generate.py --model qwen2.5-1.5b --prompt "What is the current ratio?"
-uv run python generate.py --model qwen2.5-1.5b            # interactive
-uv run python generate.py --model qwen2.5-1.5b --base     # base model, no adapter
+uv run slm-generate --model qwen2.5-1.5b --prompt "What is the current ratio?"
+uv run slm-generate --model qwen2.5-1.5b            # interactive
+uv run slm-generate --model qwen2.5-1.5b --base     # base model, no adapter
 ```
 
 Merge an adapter into a standalone model:
 
 ```bash
-uv run python fuse.py --model qwen2.5-1.5b     # writes fused_models/qwen2.5-1.5b/
+uv run slm-fuse --model qwen2.5-1.5b     # writes fused_models/qwen2.5-1.5b/
 ```
 
 ## Configuration
@@ -146,7 +146,7 @@ By default the pipeline downloads
 [`gbharti/finance-alpaca`](https://huggingface.co/datasets/gbharti/finance-alpaca),
 a real financial instruction dataset of about 68k instruction/answer pairs, and
 caps it with `dataset.max_samples`. Set `dataset.source: bundled` (or run
-`uv run python prepare_data.py --source bundled`) to use the locally-generated
+`uv run slm-prepare --source bundled`) to use the locally-generated
 dataset instead: `finance_dataset.py` produces hand-checked concept definitions
 plus numeric problems whose answers are computed, so every target answer is
 arithmetically correct. The bundled path needs no network and is fully
@@ -482,23 +482,27 @@ I've heard about using my own money. If I have savings, that could be a good sta
 
 ```
 slm-training/
-  configs/models.yaml     model registry + tuning hyperparameters
-  configs/dataset_ranges.yaml  numeric bounds for generated problems
-  configs/report.yaml     chart theme (colours, size, fonts)
-  finance_dataset.py      builds the financial instruction dataset
-  prepare_data.py         writes train/valid/test in MLX chat format
-  train.py                LoRA fine-tuning driver (per model)
-  evaluate.py             perplexity, throughput, sample generations
-  compare.py              builds the comparison report, injects into README
-  report.py               renders bar charts (SVG) and results/report.html
-  fuse.py                 merge a LoRA adapter into a standalone model
-  generate.py             chat with a fine-tuned model
-  slm_common.py           shared config / path / environment helpers
+  pyproject.toml          package metadata, dependencies, entry points
+  src/slm_training/
+    finance_dataset.py    builds the financial instruction dataset
+    prepare_data.py       writes train/valid/test in MLX chat format
+    train.py              LoRA fine-tuning driver (per model)
+    evaluate.py           perplexity, throughput, sample generations
+    compare.py            builds the comparison report, injects into README
+    report.py             renders bar charts (SVG) and results/report.html
+    fuse.py               merge a LoRA adapter into a standalone model
+    generate.py           chat with a fine-tuned model
+    slm_common.py         shared config / path / environment helpers
+  configs/                models.yaml, dataset_ranges.yaml, report.yaml
+  tests/                  pytest unit tests
   run_all.sh              end-to-end pipeline (single run per model)
   benchmark.sh            multi-seed benchmark (mean/std across seeds)
-  tests/                  pytest unit tests
   data/  adapters/  results/  fused_models/
 ```
+
+The scripts are also installed as console commands: `slm-prepare`,
+`slm-train`, `slm-evaluate`, `slm-compare`, `slm-report`, `slm-fuse` and
+`slm-generate` (run any of them with `uv run <command>`).
 
 ## Limitations
 

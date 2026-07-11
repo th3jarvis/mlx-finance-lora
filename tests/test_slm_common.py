@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-import slm_common as C
+from slm_training import slm_common as C
 
 _ENV_KEYS = (
     "SLM_OFFLINE",

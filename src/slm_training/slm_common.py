@@ -13,7 +13,7 @@ from typing import Any
 
 import yaml
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[2]  # project root (src/slm_training/ -> up 2)
 CONFIG_DIR = ROOT / "configs"
 CONFIG_PATH = CONFIG_DIR / "models.yaml"
 

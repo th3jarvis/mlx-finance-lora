@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-import generate
+from slm_training import generate
 
 
 def test_resolve_found_and_unknown(cfg, enabled_names):

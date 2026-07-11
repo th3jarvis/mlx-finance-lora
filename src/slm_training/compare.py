@@ -10,7 +10,7 @@ Usage:
 
 from __future__ import annotations
 
-import slm_common as C
+from . import slm_common as C
 
 START = "<!-- RESULTS:START -->"
 END = "<!-- RESULTS:END -->"
@@ -178,7 +178,7 @@ def main() -> None:
 
     # Generate the bar charts first so the markdown can reference them.
     try:
-        import report
+        from . import report
 
         charts, results = report.build(cfg)
         for name, svg in charts.items():

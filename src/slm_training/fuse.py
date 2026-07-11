@@ -14,7 +14,7 @@ import os
 import subprocess
 import sys
 
-import slm_common as C
+from . import slm_common as C
 
 
 def fuse_one(model_entry: dict) -> None:

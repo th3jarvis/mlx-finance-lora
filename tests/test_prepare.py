@@ -5,8 +5,8 @@ import types
 
 import yaml
 
-import prepare_data
-import slm_common as C
+from slm_training import prepare_data
+from slm_training import slm_common as C
 
 
 def _splits_exist(iso):

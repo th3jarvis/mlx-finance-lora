@@ -12,7 +12,7 @@ import argparse
 
 from mlx_lm import generate, load
 
-import slm_common as C
+from . import slm_common as C
 
 
 def resolve(cfg, name: str) -> dict:

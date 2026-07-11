@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-import evaluate
-import slm_common as C
+from slm_training import evaluate
+from slm_training import slm_common as C
 
 
 def test_read_jsonl(tmp_path, write_jsonl):

@@ -4,6 +4,17 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.3.0] - 2026-07-11
+
+### Changed
+
+- Moved the modules into a proper `src/slm_training/` package with a hatchling
+  build backend; the project is now an installable package rather than loose
+  top-level scripts.
+- Added console entry points: `slm-prepare`, `slm-train`, `slm-evaluate`,
+  `slm-compare`, `slm-report`, `slm-fuse`, `slm-generate`. The `run_all.sh` and
+  `benchmark.sh` scripts and the docs use them.
+
 ## [0.2.2] - 2026-07-11
 
 ### Added
@@ -71,6 +82,7 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Full test suite with an enforced 100% line-coverage gate, ruff lint and
   format configuration, pre-commit hooks and GitHub Actions CI.
 
+[0.3.0]: https://github.com/bha6kar/slm-training/releases/tag/v0.3.0
 [0.2.2]: https://github.com/bha6kar/slm-training/releases/tag/v0.2.2
 [0.2.1]: https://github.com/bha6kar/slm-training/releases/tag/v0.2.1
 [0.2.0]: https://github.com/bha6kar/slm-training/releases/tag/v0.2.0

@@ -26,7 +26,7 @@ import mlx.core as mx
 import mlx.nn as nn
 from mlx_lm import generate, load
 
-import slm_common as C
+from . import slm_common as C
 
 
 def read_jsonl(path: Path) -> list[dict]:

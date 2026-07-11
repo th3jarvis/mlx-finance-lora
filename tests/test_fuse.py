@@ -6,7 +6,7 @@ import types
 
 import pytest
 
-import fuse
+from slm_training import fuse
 
 
 def _save_path(cmd):

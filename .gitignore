@@ -24,3 +24,8 @@ data/test.jsonl
 !results/*.svg
 !results/report.html
 .coverage
+
+# build artefacts
+*.egg-info/
+build/
+dist/

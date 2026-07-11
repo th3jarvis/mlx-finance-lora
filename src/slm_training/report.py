@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import html
 
-import slm_common as C
+from . import slm_common as C
 
 # Presentation is loaded from configs/report.yaml (single source of theme).
 _THEME = C.load_yaml("report.yaml")

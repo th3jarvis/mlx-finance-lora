@@ -13,16 +13,16 @@ uv sync
 export HF_HUB_DISABLE_TELEMETRY=1
 
 echo "==> 1/4  Preparing data"
-uv run python prepare_data.py
+uv run slm-prepare
 
 echo "==> 2/4  Training (all enabled models)"
-uv run python train.py --model all
+uv run slm-train --model all
 
 echo "==> 3/4  Evaluating (all enabled models)"
-uv run python evaluate.py --model all
+uv run slm-evaluate --model all
 
 echo "==> 4/4  Building comparison report and charts"
-uv run python compare.py
+uv run slm-compare
 
 echo "Done. See results/comparison.md, results/report.html and the Results"
 echo "section of README.md."

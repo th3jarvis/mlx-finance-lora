@@ -24,7 +24,7 @@ from pathlib import Path
 
 import yaml
 
-import slm_common as C
+from . import slm_common as C
 
 VAL_RE = re.compile(r"Val loss ([\d.]+)")
 TRAIN_RE = re.compile(r"Train loss ([\d.]+).*?Tokens/sec ([\d.]+)")

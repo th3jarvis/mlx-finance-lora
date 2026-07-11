@@ -2,8 +2,8 @@
 
 import json
 
-import compare
-import slm_common as C
+from slm_training import compare
+from slm_training import slm_common as C
 
 START = "<!-- RESULTS:START -->"
 END = "<!-- RESULTS:END -->"

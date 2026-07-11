@@ -13,13 +13,13 @@ cd "$(dirname "$0")"
 uv sync
 export HF_HUB_DISABLE_TELEMETRY=1
 
-SEEDS=$(uv run python -c "import slm_common as C; print(' '.join(str(s) for s in C.load_config()['benchmark']['seeds']))")
-MODELS=$(uv run python -c "import slm_common as C; print(' '.join(m['name'] for m in C.load_config()['models'] if m.get('enabled')))")
+SEEDS=$(uv run python -c "from slm_training import slm_common as C; print(' '.join(str(s) for s in C.load_config()['benchmark']['seeds']))")
+MODELS=$(uv run python -c "from slm_training import slm_common as C; print(' '.join(m['name'] for m in C.load_config()['models'] if m.get('enabled')))")
 echo "Seeds:  $SEEDS"
 echo "Models: $MODELS"
 
 echo "==> Preparing data"
-uv run python prepare_data.py || { echo "!! data prep failed; aborting"; exit 1; }
+uv run slm-prepare || { echo "!! data prep failed; aborting"; exit 1; }
 
 ok=0
 fail=0
@@ -30,9 +30,9 @@ for s in $SEEDS; do
     total=$((total + 1))
     echo ""
     echo "############ [seed $s] $m  ($total) : TRAIN ############"
-    if uv run python train.py --model "$m" --seed "$s"; then
+    if uv run slm-train --model "$m" --seed "$s"; then
       echo "############ [seed $s] $m : EVAL ############"
-      if uv run python evaluate.py --model "$m" --seed "$s"; then
+      if uv run slm-evaluate --model "$m" --seed "$s"; then
         ok=$((ok + 1))
       else
         fail=$((fail + 1)); failed_list="$failed_list ${m}@eval:s${s}"
@@ -47,7 +47,7 @@ done
 
 echo ""
 echo "==> Aggregating results (mean/std across seeds)"
-uv run python compare.py
+uv run slm-compare
 
 echo ""
 echo "==================== BENCHMARK SUMMARY ===================="

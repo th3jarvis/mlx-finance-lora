@@ -1,6 +1,7 @@
 """Branch coverage for slm_common helpers."""
 
 import copy
+import json
 import os
 
 import pytest
@@ -62,6 +63,48 @@ def test_load_yaml_reads_side_files():
     assert "pe" in C.load_yaml("dataset_ranges.yaml")
 
 
+def test_seeded_paths(monkeypatch, tmp_path):
+    monkeypatch.setattr(C, "ROOT", tmp_path)
+    assert C.adapter_dir("m") == tmp_path / "adapters" / "m"
+    assert C.adapter_dir("m", 42) == tmp_path / "adapters" / "m" / "seed42"
+    assert C.results_path("m", ".json", 42).name == "m_s42.json"
+
+
+def _result(tuned, reduction=50.0):
+    return {
+        "tuned_test_perplexity": tuned,
+        "base_test_perplexity": 10.0,
+        "perplexity_reduction_pct": reduction,
+        "gen_tokens_per_sec": 30.0,
+        "train": {"train_seconds": 1},
+        "samples": [],
+    }
+
+
+def test_load_model_result_single(iso):
+    C.results_path("m").write_text(json.dumps(_result(5.0)))
+    r = C.load_model_result("m")
+    assert r["n_seeds"] == 1 and r["tuned_std"] == 0.0 and r["tuned_test_perplexity"] == 5.0
+
+
+def test_load_model_result_multi_seed(iso):
+    for s, tuned in ((42, 4.0), (43, 6.0)):
+        C.results_path("m", ".json", s).write_text(json.dumps(_result(tuned)))
+    r = C.load_model_result("m")
+    assert r["n_seeds"] == 2
+    assert r["tuned_test_perplexity"] == 5.0 and r["tuned_std"] > 0
+
+
+def test_load_model_result_reduction_none(iso):
+    C.results_path("m", ".json", 42).write_text(json.dumps(_result(4.0, reduction=None)))
+    r = C.load_model_result("m")
+    assert r["perplexity_reduction_pct"] is None and r["reduction_std"] is None
+
+
+def test_load_model_result_missing(iso):
+    assert C.load_model_result("nope") is None
+
+
 def test_select_models_none_returns_enabled():
     cfg = C.load_config()
     assert C.select_models(cfg, None) == C.select_models(cfg, "all")
@@ -83,6 +126,7 @@ def test_load_config_can_skip_validation(tmp_path):
         (lambda c: c["train"]["lora"].pop("rank"), "train.lora.rank is missing"),
         (lambda c: c.__setitem__("models", []), "at least one model"),
         (lambda c: c["models"][0].pop("repo"), "models[0].repo is missing"),
+        (lambda c: c.pop("benchmark"), "benchmark.seeds"),
     ],
 )
 def test_validate_config_messages(mutate, expected):

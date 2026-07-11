@@ -76,6 +76,16 @@ def test_evaluate_one_merges_train_json(iso, fake_lm, monkeypatch, mk_msg):
     assert r["train"] == {"train_seconds": 12}
 
 
+def test_evaluate_one_with_seed(iso, fake_lm, monkeypatch, mk_msg):
+    _patch_lm(monkeypatch, fake_lm)
+    cfg = C.load_config()
+    cfg["eval"]["num_samples"] = 1
+    entry = cfg["models"][0]
+    (iso / "adapters" / entry["name"] / "seed42").mkdir(parents=True)
+    evaluate.evaluate_one(entry, cfg, [mk_msg("a b", "c d e")], seed=42)
+    assert (iso / "results" / f"{entry['name']}_s42.json").exists()
+
+
 def test_evaluate_one_missing_adapter_raises(iso, fake_lm, monkeypatch, mk_msg):
     _patch_lm(monkeypatch, fake_lm)
     cfg = C.load_config()
@@ -87,7 +97,9 @@ def test_evaluate_one_missing_adapter_raises(iso, fake_lm, monkeypatch, mk_msg):
 def test_main_runs(iso, monkeypatch, mk_msg, write_jsonl, enabled_names):
     write_jsonl(iso / "data" / "test.jsonl", [mk_msg("a b", "c d e")])
     calls = []
-    monkeypatch.setattr(evaluate, "evaluate_one", lambda m, cfg, test: calls.append(m["name"]))
+    monkeypatch.setattr(
+        evaluate, "evaluate_one", lambda m, cfg, test, seed=None: calls.append(m["name"])
+    )
     monkeypatch.setattr(sys, "argv", ["evaluate.py", "--model", enabled_names[0]])
     evaluate.main()
     assert calls == [enabled_names[0]]

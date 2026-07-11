@@ -67,6 +67,14 @@ def test_train_one_success(iso, monkeypatch, cfg):
     assert (iso / "results" / f"{name}_train.log").exists()
 
 
+def test_train_one_with_seed(iso, monkeypatch, cfg):
+    name = cfg["models"][0]["name"]
+    monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: FakePopen(LOG))
+    train.train_one(cfg["models"][0], cfg, seed=42)
+    assert (iso / "adapters" / name / "seed42").exists()
+    assert (iso / "results" / f"{name}_s42_train.json").exists()
+
+
 def test_train_one_failure_raises(iso, monkeypatch, cfg):
     monkeypatch.setattr(subprocess, "Popen", lambda *a, **k: FakePopen([], returncode=1))
     with pytest.raises(SystemExit):
@@ -76,7 +84,7 @@ def test_train_one_failure_raises(iso, monkeypatch, cfg):
 def test_main_runs(iso, monkeypatch, write_jsonl, enabled_names):
     write_jsonl(iso / "data" / "train.jsonl", [{"messages": []}])
     seen = []
-    monkeypatch.setattr(train, "train_one", lambda m, cfg: seen.append(m["name"]))
+    monkeypatch.setattr(train, "train_one", lambda m, cfg, seed=None: seen.append(m["name"]))
     monkeypatch.setattr(sys, "argv", ["train.py", "--model", "all"])
     train.main()
     assert seen == enabled_names

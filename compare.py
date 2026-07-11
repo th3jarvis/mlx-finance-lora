@@ -10,8 +10,6 @@ Usage:
 
 from __future__ import annotations
 
-import json
-
 import slm_common as C
 
 START = "<!-- RESULTS:START -->"
@@ -22,31 +20,42 @@ def _fmt(v, suffix=""):
     return f"{v}{suffix}" if v is not None else "n/a"
 
 
+def _pm(mean, std, n_seeds, suffix=""):
+    """Format a value as 'mean' or 'mean ±std' when there is more than one seed."""
+    if mean is None:
+        return "n/a"
+    if n_seeds > 1 and std:
+        return f"{mean} ±{std}{suffix}"
+    return f"{mean}{suffix}"
+
+
 def build_report(cfg) -> str:
     rows = []
     samples_blocks = []
     for m in cfg["models"]:
         name = m["name"]
-        path = C.results_path(name)
-        if not path.exists():
+        r = C.load_model_result(name)
+        if r is None:
             enabled = m.get("enabled", False)
             note = "not yet run" if enabled else "disabled"
             rows.append(f"| `{name}` | {m['repo']} | {note} | - | - | - | - | - |")
             continue
 
-        r = json.loads(path.read_text())
         t = r.get("train", {})
+        n = r["n_seeds"]
+        status = "trained" if n == 1 else f"trained (×{n} seeds)"
         rows.append(
-            "| `{name}` | {repo} | trained | {params} | {tt} | {bppl} | {tppl} | {red} |".format(
+            "| `{name}` | {repo} | {status} | {params} | {tt} | {bppl} | {tppl} | {red} |".format(
                 name=name,
                 repo=m["repo"],
+                status=status,
                 params=_fmt(
                     t.get("lora_rank") and f"rank {t['lora_rank']}, {t.get('num_layers')} layers"
                 ),
                 tt=_fmt(t.get("train_seconds"), "s"),
                 bppl=_fmt(r.get("base_test_perplexity")),
-                tppl=_fmt(r.get("tuned_test_perplexity")),
-                red=_fmt(r.get("perplexity_reduction_pct"), "%"),
+                tppl=_pm(r.get("tuned_test_perplexity"), r.get("tuned_std"), n),
+                red=_pm(r.get("perplexity_reduction_pct"), r.get("reduction_std"), n, "%"),
             )
         )
 

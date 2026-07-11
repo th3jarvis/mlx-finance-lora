@@ -42,6 +42,12 @@ train:
     scale: 20.0
     dropout: 0.0
 
+# --- Benchmark --------------------------------------------------------------
+# `benchmark.sh` trains and evaluates every model once per seed, then compare.py
+# reports the mean and standard deviation across seeds.
+benchmark:
+  seeds: [42, 43, 44]
+
 # --- Evaluation -------------------------------------------------------------
 eval:
   max_gen_tokens: 120           # sample generation length

@@ -76,13 +76,14 @@ def measure_generation(model, tokenizer, prompt_messages, max_tokens, sampler):
     return text.strip(), (n_tok / dt if dt > 0 else 0.0)
 
 
-def evaluate_one(model_entry: dict, cfg: dict, test: list[dict]) -> dict:
+def evaluate_one(model_entry: dict, cfg: dict, test: list[dict], seed: int | None = None) -> dict:
     name = model_entry["name"]
     repo = model_entry["repo"]
     ecfg = cfg["eval"]
     sampler = C.sampler_from(ecfg)
-    adapter = C.adapter_dir(name)
-    print(f"\n{'=' * 70}\nEvaluating {name}  ({repo})\n{'=' * 70}")
+    adapter = C.adapter_dir(name, seed)
+    tag = name if seed is None else f"{name} (seed {seed})"
+    print(f"\n{'=' * 70}\nEvaluating {tag}  ({repo})\n{'=' * 70}")
 
     # Fixed set of held-out prompts for qualitative comparison.
     n_samples = ecfg["num_samples"]
@@ -145,11 +146,11 @@ def evaluate_one(model_entry: dict, cfg: dict, test: list[dict]) -> dict:
     }
 
     # Merge in training metrics if present.
-    train_json = C.results_path(name, "_train.json")
+    train_json = C.results_path(name, "_train.json", seed)
     if train_json.exists():
         result["train"] = json.loads(train_json.read_text())
 
-    out = C.results_path(name)
+    out = C.results_path(name, ".json", seed)
     out.write_text(json.dumps(result, indent=2))
     print(
         f"\n{name}: perplexity {base_ppl:.2f} -> {tuned_ppl:.2f} "
@@ -161,6 +162,7 @@ def evaluate_one(model_entry: dict, cfg: dict, test: list[dict]) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", default="all", help="model name or 'all'")
+    ap.add_argument("--seed", type=int, default=None, help="evaluate a per-seed adapter")
     ap.add_argument("--config", default=None)
     args = ap.parse_args()
 
@@ -173,7 +175,7 @@ def main() -> None:
     test = read_jsonl(test_path)
 
     for m in C.select_models(cfg, args.model):
-        evaluate_one(m, cfg, test)
+        evaluate_one(m, cfg, test, args.seed)
 
 
 if __name__ == "__main__":

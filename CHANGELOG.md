@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.0] - 2026-07-11
+
+### Added
+
+- Multi-seed benchmarking: `./benchmark.sh` trains and evaluates every model
+  once per seed (`benchmark.seeds` in the config) and `compare.py` reports the
+  mean and standard deviation across seeds (`tuned ±std`).
+- `--seed` on `train.py` and `evaluate.py` with per-seed adapter and result
+  paths, so seed runs are independent.
+
+### Changed
+
+- Data is written as a portable user/assistant conversation (system prompt
+  folded into the user turn), so every chat template works, including Mistral.
+- Results are loaded through a single aggregation helper that handles both a
+  single run and multiple seeds.
+
 ## [0.1.0] - 2026-07-11
 
 ### Added
@@ -28,4 +45,5 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Full test suite with an enforced 100% line-coverage gate, ruff lint and
   format configuration, pre-commit hooks and GitHub Actions CI.
 
+[0.2.0]: https://github.com/bha6kar/slm-training/releases/tag/v0.2.0
 [0.1.0]: https://github.com/bha6kar/slm-training/releases/tag/v0.1.0

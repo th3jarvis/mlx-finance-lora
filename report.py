@@ -17,7 +17,6 @@ Usage:
 from __future__ import annotations
 
 import html
-import json
 
 import slm_common as C
 
@@ -176,9 +175,9 @@ def single_bar_svg(title, categories, values, y_label, fmt, color=ACCENT) -> str
 def collect(cfg) -> list[dict]:
     out = []
     for m in cfg["models"]:
-        path = C.results_path(m["name"])
-        if path.exists():
-            out.append(json.loads(path.read_text()))
+        r = C.load_model_result(m["name"])
+        if r is not None:
+            out.append(r)
     return out
 
 

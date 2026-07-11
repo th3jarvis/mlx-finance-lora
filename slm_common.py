@@ -99,6 +99,8 @@ def validate_config(cfg: dict[str, Any]) -> None:
     for key in ("rank", "scale", "dropout"):
         if "lora" in cfg.get("train", {}) and key not in cfg["train"]["lora"]:
             problems.append(f"train.lora.{key} is missing")
+    if not (cfg.get("benchmark") or {}).get("seeds"):
+        problems.append("benchmark.seeds must be a non-empty list")
     models = cfg.get("models")
     if not models:
         problems.append("models: must list at least one model")
@@ -187,13 +189,68 @@ def sampler_from(section: dict) -> dict:
 # --------------------------------------------------------------------------- #
 # Paths
 # --------------------------------------------------------------------------- #
-def adapter_dir(name: str) -> Path:
-    return ROOT / "adapters" / name
+def adapter_dir(name: str, seed: int | None = None) -> Path:
+    base = ROOT / "adapters" / name
+    return base if seed is None else base / f"seed{seed}"
 
 
-def results_path(name: str, suffix: str = ".json") -> Path:
-    return ROOT / "results" / f"{name}{suffix}"
+def results_path(name: str, suffix: str = ".json", seed: int | None = None) -> Path:
+    stem = name if seed is None else f"{name}_s{seed}"
+    return ROOT / "results" / f"{stem}{suffix}"
 
 
 def data_dir() -> Path:
     return ROOT / "data"
+
+
+# --------------------------------------------------------------------------- #
+# Results aggregation (single run or multi-seed benchmark)
+# --------------------------------------------------------------------------- #
+def _mean(xs: list[float]) -> float:
+    return sum(xs) / len(xs)
+
+
+def _std(xs: list[float]) -> float:
+    if len(xs) < 2:
+        return 0.0
+    m = _mean(xs)
+    return (sum((x - m) ** 2 for x in xs) / (len(xs) - 1)) ** 0.5
+
+
+def load_model_result(name: str) -> dict[str, Any] | None:
+    """Return a normalised result for a model, aggregating seeds if present.
+
+    Looks for per-seed files (results/<name>_s<seed>.json) first; if none, falls
+    back to a single results/<name>.json. Returns None if nothing exists. The
+    returned dict always carries mean values plus `tuned_std`, `reduction_std`
+    and `n_seeds`, so callers do not need to know whether it was a benchmark.
+    """
+    import json
+
+    seed_files = sorted((ROOT / "results").glob(f"{name}_s*.json"))
+    if seed_files:
+        runs = [json.loads(p.read_text()) for p in seed_files]
+    elif results_path(name).exists():
+        runs = [json.loads(results_path(name).read_text())]
+    else:
+        return None
+
+    tuned = [r["tuned_test_perplexity"] for r in runs]
+    reduction = [
+        r["perplexity_reduction_pct"] for r in runs if r["perplexity_reduction_pct"] is not None
+    ]
+    base = [r["base_test_perplexity"] for r in runs]
+    gen = [r["gen_tokens_per_sec"] for r in runs]
+    first = runs[0]
+    return {
+        "name": name,
+        "n_seeds": len(runs),
+        "base_test_perplexity": round(_mean(base), 3),
+        "tuned_test_perplexity": round(_mean(tuned), 3),
+        "tuned_std": round(_std(tuned), 3),
+        "perplexity_reduction_pct": round(_mean(reduction), 1) if reduction else None,
+        "reduction_std": round(_std(reduction), 1) if reduction else None,
+        "gen_tokens_per_sec": round(_mean(gen), 1),
+        "train": first.get("train", {}),
+        "samples": first.get("samples", []),
+    }

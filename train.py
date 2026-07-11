@@ -29,17 +29,18 @@ VAL_RE = re.compile(r"Val loss ([\d.]+)")
 TRAIN_RE = re.compile(r"Train loss ([\d.]+).*?Tokens/sec ([\d.]+)")
 
 
-def write_lora_config(model_entry: dict, cfg: dict) -> Path:
+def write_lora_config(model_entry: dict, cfg: dict, seed: int | None = None) -> Path:
     t = C.merged_train_config(cfg, model_entry)
     name = model_entry["name"]
-    adapter_path = C.adapter_dir(name)
+    train_seed = cfg["seed"] if seed is None else seed
+    adapter_path = C.adapter_dir(name, seed)
     adapter_path.mkdir(parents=True, exist_ok=True)
 
     lora_cfg = {
         "model": model_entry["repo"],
         "train": True,
         "data": str(C.data_dir()),
-        "seed": cfg["seed"],
+        "seed": train_seed,
         "fine_tune_type": t["fine_tune_type"],
         "num_layers": t["num_layers"],
         "batch_size": t["batch_size"],
@@ -78,12 +79,13 @@ def parse_log(text: str) -> dict:
     }
 
 
-def train_one(model_entry: dict, cfg: dict) -> dict:
+def train_one(model_entry: dict, cfg: dict, seed: int | None = None) -> dict:
     name = model_entry["name"]
-    print(f"\n{'=' * 70}\nTraining {name}  ({model_entry['repo']})\n{'=' * 70}")
+    tag = name if seed is None else f"{name} (seed {seed})"
+    print(f"\n{'=' * 70}\nTraining {tag}  ({model_entry['repo']})\n{'=' * 70}")
 
-    config_path = write_lora_config(model_entry, cfg)
-    log_path = C.results_path(name, "_train.log")
+    config_path = write_lora_config(model_entry, cfg, seed)
+    log_path = C.results_path(name, "_train.log", seed)
     log_path.parent.mkdir(parents=True, exist_ok=True)
 
     cmd = [sys.executable, "-m", "mlx_lm", "lora", "-c", str(config_path)]
@@ -114,7 +116,7 @@ def train_one(model_entry: dict, cfg: dict) -> dict:
         "lora_rank": t["lora"]["rank"],
         **parse_log(text),
     }
-    out = C.results_path(name, "_train.json")
+    out = C.results_path(name, "_train.json", seed)
     out.write_text(json.dumps(metrics, indent=2))
     print(
         f"\n{name}: trained in {elapsed:.1f}s, "
@@ -127,6 +129,12 @@ def train_one(model_entry: dict, cfg: dict) -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--model", default="all", help="model name or 'all'")
+    ap.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="training seed; sets a per-seed adapter path for benchmarking",
+    )
     ap.add_argument("--config", default=None)
     args = ap.parse_args()
 
@@ -142,7 +150,7 @@ def main() -> None:
         raise SystemExit("No enabled models to train. Check configs/models.yaml.")
 
     for m in models:
-        train_one(m, cfg)
+        train_one(m, cfg, args.seed)
 
 
 if __name__ == "__main__":

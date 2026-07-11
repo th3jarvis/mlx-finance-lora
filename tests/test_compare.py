@@ -55,6 +55,23 @@ def test_build_report_no_sample_block(iso):
     assert "trained" in md and "Sample prompt" not in md
 
 
+def test_build_report_multi_seed(iso):
+    cfg = {"models": [{"name": "m", "repo": "r", "enabled": True}]}
+    for s, ppl, red in ((42, 4.0, 60.0), (43, 6.0, 50.0)):
+        r = _trained("m")
+        r["tuned_test_perplexity"] = ppl
+        r["perplexity_reduction_pct"] = red
+        C.results_path("m", ".json", s).write_text(json.dumps(r))
+    md = compare.build_report(cfg)
+    assert "×2 seeds" in md and "±" in md  # aggregated mean ± std
+
+
+def test_pm_formats():
+    assert compare._pm(None, 0.0, 1) == "n/a"
+    assert compare._pm(5.0, 0.0, 1) == "5.0"
+    assert compare._pm(5.0, 0.3, 3, "%") == "5.0 ±0.3%"
+
+
 def test_inject_with_markers(iso):
     (iso / "README.md").write_text(f"head\n{START}\nOLD\n{END}\ntail\n")
     compare.inject_into_readme("NEW REPORT")

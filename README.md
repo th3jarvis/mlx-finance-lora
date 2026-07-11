@@ -105,6 +105,7 @@ Sections in `models.yaml`:
 | `train` | shared LoRA hyperparameters (layers, batch size, iters, learning rate, sequence length, rank/scale/dropout) |
 | `eval` | perplexity example cap, number of qualitative samples, and the sampling temperature / repetition penalty used for evaluation |
 | `generate` | default temperature, max tokens and repetition penalty for `generate.py` |
+| `benchmark` | the seeds used by `./benchmark.sh` for multi-seed variance |
 | `models` | the model registry |
 
 Each model can override any `train` key, so per-model tuning stays in the config
@@ -166,6 +167,23 @@ add another model, append an entry to the `models:` list in
 page first. The dataset uses a portable user/assistant format (no separate
 system role), so models with strict chat templates work without special
 handling.
+
+## Benchmarking (multiple seeds)
+
+The headline results are a single run per model. To measure **variance**, run
+each model across several seeds and report the mean and standard deviation:
+
+```bash
+./benchmark.sh
+```
+
+It trains and evaluates every enabled model once per seed in `benchmark.seeds`
+(default `[42, 43, 44]`), writing per-seed adapters and results. `compare.py`
+then aggregates them, and the results table shows `tuned ±std` with the seed
+count in the status column. Each `(model, seed)` run is independent, so a single
+failure does not lose the others. This is compute-heavy: nine models times three
+seeds is a multi-hour run. Adjust `benchmark.seeds`, and raise `train.iters` and
+`dataset.max_samples`, for a fuller benchmark.
 
 ## Development
 
@@ -468,7 +486,8 @@ slm-training/
   fuse.py                 merge a LoRA adapter into a standalone model
   generate.py             chat with a fine-tuned model
   slm_common.py           shared config / path / environment helpers
-  run_all.sh              end-to-end pipeline
+  run_all.sh              end-to-end pipeline (single run per model)
+  benchmark.sh            multi-seed benchmark (mean/std across seeds)
   tests/                  pytest unit tests
   data/  adapters/  results/  fused_models/
 ```
@@ -485,8 +504,9 @@ numbers as relative, same-recipe signal rather than an authoritative benchmark.
   which the config supports directly.
 - **Perplexity is a proxy, not task accuracy.** Lower completion perplexity means
   the model predicts the reference answers more confidently; it does not measure
-  factual correctness. A real benchmark would add task-specific metrics (for
-  example graded answer accuracy) and report variance across several seeds.
+  factual correctness. A fuller benchmark would add task-specific metrics (for
+  example graded answer accuracy). Variance across seeds is available via
+  `./benchmark.sh`; the headline table is a single run.
 - **Single configuration.** All models share one LoRA recipe (rank, layers,
   learning rate, apart from Mistral's lower rate). Per-model tuning would change
   the ranking; treat the table as a starting point, not a final verdict.

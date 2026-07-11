@@ -66,6 +66,14 @@ def test_build_report_multi_seed(iso):
     assert "×2 seeds" in md and "±" in md  # aggregated mean ± std
 
 
+def test_config_summary_includes_data_size(iso, write_jsonl):
+    for split in ("train", "valid", "test"):
+        write_jsonl(iso / "data" / f"{split}.jsonl", [{"messages": []}] * 3)
+    lines = compare._config_summary(C.load_config())  # real config: dataset + seeds
+    text = "\n".join(lines)
+    assert "finance-alpaca" in text and "train 3" in text and "Seeds: 3" in text
+
+
 def test_pm_formats():
     assert compare._pm(None, 0.0, 1) == "n/a"
     assert compare._pm(5.0, 0.0, 1) == "5.0"

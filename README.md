@@ -227,6 +227,13 @@ Behind a corporate TLS-intercepting proxy, two settings make the hub reachable:
 
 Fine-tuning financial instruction data with LoRA on Apple MLX. Perplexity is measured on held-out test answers (lower is better); a reduction means the tuned model predicts the reference answers more confidently than the base model. Loss and perplexity figures are shown as base value to tuned value.
 
+### Setup
+
+- Dataset: `gbharti/finance-alpaca` (hf), capped at `max_samples` = 3000 → train 2400, valid 300, test 300.
+- Training: 120 iters, LoRA rank 8, 8 layers (some models override batch size or learning rate).
+- Evaluation: perplexity on up to 60 held-out test examples.
+- Seeds: 3 (42, 43, 44).
+
 | Model | Base checkpoint | Status | LoRA | Train time | Base PPL | Tuned PPL | PPL reduction |
 |-------|-----------------|--------|------|-----------|----------|-----------|---------------|
 | `qwen2.5-1.5b` | mlx-community/Qwen2.5-1.5B-Instruct-4bit | trained (×3 seeds) | rank 8, 8 layers | 106.6s | 6.303 | 5.847 ±0.033 | 7.2 ±0.5% |

@@ -29,6 +29,32 @@ def _pm(mean, std, n_seeds, suffix=""):
     return f"{mean}{suffix}"
 
 
+def _config_summary(cfg) -> list[str]:
+    """A 'Setup' block: dataset size and run configuration for the report."""
+    d = cfg.get("dataset", {})
+    train = cfg.get("train", {})
+    seeds = (cfg.get("benchmark") or {}).get("seeds", [])
+    counts = {}
+    for split in ("train", "valid", "test"):
+        p = C.data_dir() / f"{split}.jsonl"
+        counts[split] = sum(1 for _ in open(p)) if p.exists() else "?"
+    lora = train.get("lora", {})
+    return [
+        "### Setup",
+        "",
+        f"- Dataset: `{d.get('hf_repo', '?')}` ({d.get('source', '?')}), capped at "
+        f"`max_samples` = {d.get('max_samples', '?')} → "
+        f"train {counts['train']}, valid {counts['valid']}, test {counts['test']}.",
+        f"- Training: {train.get('iters', '?')} iters, LoRA rank "
+        f"{lora.get('rank', '?')}, {train.get('num_layers', '?')} layers "
+        f"(some models override batch size or learning rate).",
+        f"- Evaluation: perplexity on up to {cfg.get('eval', {}).get('ppl_max_examples', '?')} "
+        f"held-out test examples.",
+        f"- Seeds: {len(seeds)} ({', '.join(map(str, seeds))})." if seeds else "- Seeds: 1.",
+        "",
+    ]
+
+
 def build_report(cfg) -> str:
     rows = []
     samples_blocks = []
@@ -123,6 +149,7 @@ def build_report(cfg) -> str:
         "more confidently than the base model. Loss and perplexity "
         "figures are shown as base value to tuned value.",
         "",
+        *_config_summary(cfg),
         *table,
         "",
         *charts_section,

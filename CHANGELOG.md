@@ -4,15 +4,19 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [0.1.0] - 2026-07-11
 
 ### Added
 
-- Config-driven LoRA fine-tuning of small language models on Apple MLX. The
-  reference run covers Qwen2.5-1.5B, Llama-3.2-1B and SmolLM2-1.7B.
+- Config-driven LoRA fine-tuning of small language models on Apple MLX.
+- Reference run across nine models in seven families: Qwen2.5-1.5B, Qwen3-4B,
+  Llama-3.2-1B, SmolLM2-1.7B, DeepSeek-R1-Distill (1.5B and 8B), Phi-4-mini,
+  Gemma-3-4B and Mistral-7B (with a lower per-model learning rate).
 - Financial instruction data from `gbharti/finance-alpaca` (Hugging Face) by
   default, with a deterministic local generator (concept Q&A plus computed
   numeric problems) as an offline fallback.
+- Portable user/assistant data format (system prompt folded into the user turn)
+  so every chat template works, including Mistral.
 - Online by default; `SLM_OFFLINE=1` runs entirely from the local cache.
 - Training, evaluation (completion-only perplexity, throughput, sample answers),
   comparison report and bar-chart dashboard.
@@ -24,4 +28,4 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Full test suite with an enforced 100% line-coverage gate, ruff lint and
   format configuration, pre-commit hooks and GitHub Actions CI.
 
-[Unreleased]: https://github.com/bha6kar/slm-training/commits/main
+[0.1.0]: https://github.com/bha6kar/slm-training/releases/tag/v0.1.0

@@ -1,0 +1,78 @@
+[project]
+name = "slm-training"
+version = "0.1.0"
+description = "Financial instruction fine-tuning of small language models with LoRA on Apple MLX"
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.11"
+authors = [{ name = "bhaskar", email = "bha6kar@gmail.com" }]
+keywords = ["mlx", "lora", "fine-tuning", "llm", "apple-silicon", "finance"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: MacOS",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = [
+    "mlx-lm==0.31.3",
+    "transformers==4.57.6",
+    "datasets==5.0.0",
+    "huggingface-hub>=0.35",
+    "pyyaml>=6.0",
+    "numpy>=1.26",
+]
+
+[project.urls]
+Homepage = "https://github.com/bha6kar/slm-training"
+Repository = "https://github.com/bha6kar/slm-training"
+Issues = "https://github.com/bha6kar/slm-training/issues"
+Changelog = "https://github.com/bha6kar/slm-training/blob/main/CHANGELOG.md"
+
+[tool.uv]
+# This is an application (flat scripts), not an installable library, so uv does
+# not build it into the environment.
+package = false
+
+# mlx-lm 0.31.3 declares transformers>=5, but its tokenizer registration uses
+# the 4.x API. Force the working pin; this is the uv-native way to resolve the
+# conflict without pip.
+override-dependencies = ["transformers==4.57.6"]
+
+# Use the operating-system trust store. Needed on machines behind a
+# TLS-intercepting proxy, where uv's bundled roots reject the proxy CA.
+system-certs = true
+
+[dependency-groups]
+dev = [
+    "pytest>=9.1.1",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.15.21",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# pyflakes, pycodestyle, isort, bugbear, pyupgrade, comprehensions
+select = ["F", "E", "W", "I", "B", "UP", "C4"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = """
+--cov=compare --cov=evaluate --cov=finance_dataset --cov=fuse --cov=generate \
+--cov=prepare_data --cov=report --cov=slm_common --cov=train \
+--cov-report=term-missing --cov-fail-under=100
+"""
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "if __name__ == .__main__.:",
+]

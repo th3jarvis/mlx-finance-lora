@@ -1,0 +1,80 @@
+# =============================================================================
+# slm-training: config-driven financial instruction fine-tuning on Apple MLX
+# -----------------------------------------------------------------------------
+# Everything the pipeline does is driven from this file. To add or remove a
+# model you edit the `models:` list only, no code changes required.
+# =============================================================================
+
+seed: 42
+
+# --- Dataset ----------------------------------------------------------------
+# The pipeline fine-tunes on financial instruction/answer pairs. It prefers a
+# Hugging Face dataset when the hub is reachable, and otherwise falls back to
+# the bundled seed file that ships with this repo (fully offline capable).
+dataset:
+  source: hf                        # "hf" (download hf_repo) or "bundled" (local seed)
+  hf_repo: gbharti/finance-alpaca   # real financial instruction dataset
+  bundled: data/finance_seed.jsonl  # generated fallback if the hub is unreachable
+  numeric_per_type: 45              # generated numeric problems per template (bundled only)
+  max_samples: 3000                 # cap total examples (null = use all)
+  valid_frac: 0.10
+  test_frac: 0.10
+  system_prompt: >-
+    You are a precise financial assistant. Answer questions about finance,
+    accounting, markets and investing clearly and correctly.
+
+# --- Shared training hyperparameters ----------------------------------------
+# Any key here can be replaced per-model via `overrides:` below.
+train:
+  fine_tune_type: lora
+  num_layers: 8            # number of transformer layers to attach LoRA to
+  batch_size: 4
+  iters: 120
+  learning_rate: 1.0e-4
+  max_seq_length: 1024
+  steps_per_report: 20
+  steps_per_eval: 40
+  val_batches: 8
+  save_every: 120
+  grad_checkpoint: false
+  lora:
+    rank: 8
+    scale: 20.0
+    dropout: 0.0
+
+# --- Evaluation -------------------------------------------------------------
+eval:
+  max_gen_tokens: 120           # sample generation length
+  ppl_max_examples: 60          # cap test examples used for perplexity (speed)
+  num_samples: 3                # held-out prompts shown base vs tuned
+  temperature: 0.0              # 0 = greedy/deterministic (reproducible)
+  repetition_penalty: 1.15      # discourages the looping the compact set can cause
+  repetition_context_size: 30
+
+# --- Interactive generation (generate.py) -----------------------------------
+# Defaults for `generate.py`; any can still be overridden on the command line.
+generate:
+  max_tokens: 256
+  temperature: 0.3
+  repetition_penalty: 1.15
+  repetition_context_size: 30
+
+# --- Model registry ---------------------------------------------------------
+# `enabled: false` models are skipped by train/evaluate but still documented.
+# Add a model by appending an entry; nothing else needs to change.
+models:
+  - name: qwen2.5-1.5b
+    repo: mlx-community/Qwen2.5-1.5B-Instruct-4bit
+    enabled: true
+    overrides: {}
+
+  - name: llama-3.2-1b
+    repo: mlx-community/Llama-3.2-1B-Instruct-4bit
+    enabled: true
+    overrides: {}
+
+  - name: smollm2-1.7b
+    repo: mlx-community/SmolLM2-1.7B-Instruct
+    enabled: true
+    overrides:
+      batch_size: 2         # bf16 weights, smaller batch to stay within memory

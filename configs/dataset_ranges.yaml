@@ -1,0 +1,36 @@
+# =============================================================================
+# Numeric bounds for the generated financial problems (finance_dataset.py).
+# This is data-authoring config: the ranges the pseudo-random problem values are
+# drawn from. Kept separate from the model/training config.
+# Each [min, max] is inclusive for integers; pairs of lists are choice sets.
+# =============================================================================
+
+pe:                       # price-to-earnings problems
+  price: [20, 400]
+  eps: [1.0, 25.0]
+
+gross_margin:
+  revenue: [200, 5000]
+  cogs_floor: 50          # min COGS
+  cogs_headroom: 20       # COGS drawn up to revenue - headroom
+
+current_ratio:
+  current_assets: [100, 2000]
+  current_liabilities: [50, 1500]
+
+roe:                      # return on equity
+  net_income: [10, 800]
+  equity: [100, 4000]
+
+debt_equity:
+  debt: [50, 3000]
+  equity: [100, 3000]
+
+compound:                 # compound interest / future value
+  principal: [1000, 50000]
+  rates: [3, 4, 5, 6, 7, 8]
+  years: [5, 10, 15, 20]
+
+eps:                      # earnings per share
+  net_income: [50, 5000]
+  shares: [10, 900]

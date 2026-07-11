@@ -1,0 +1,26 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Local CA bundle exported from the system keychain (machine-specific)
+mac-ca-bundle.pem
+
+# Generated artefacts
+adapters/*/
+fused_models/*/
+results/*.log
+results/*.json
+
+# Generated data splits (the seed dataset is version-controlled)
+data/train.jsonl
+data/valid.jsonl
+data/test.jsonl
+
+# Keep the version-controlled seed dataset and results reports/charts
+!data/finance_seed.jsonl
+!results/comparison.md
+!results/*.svg
+!results/report.html
+.coverage

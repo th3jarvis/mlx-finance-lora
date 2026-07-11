@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-07-11
+
+### Fixed
+
+- Seed aggregation matched the per-seed training-metrics files
+  (`<name>_s<seed>_train.json`) alongside the eval results, crashing `compare.py`
+  at the end of a benchmark run. It now considers only the eval result files.
+
+### Changed
+
+- Ran the full multi-seed benchmark: the headline results table is now the mean
+  and standard deviation across three seeds for all nine models.
+
 ## [0.2.0] - 2026-07-11
 
 ### Added
@@ -45,5 +58,6 @@ adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Full test suite with an enforced 100% line-coverage gate, ruff lint and
   format configuration, pre-commit hooks and GitHub Actions CI.
 
+[0.2.1]: https://github.com/bha6kar/slm-training/releases/tag/v0.2.1
 [0.2.0]: https://github.com/bha6kar/slm-training/releases/tag/v0.2.0
 [0.1.0]: https://github.com/bha6kar/slm-training/releases/tag/v0.1.0

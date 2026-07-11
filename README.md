@@ -11,10 +11,10 @@ Apple Silicon with [MLX](https://github.com/ml-explore/mlx). The whole pipeline
 is config-driven: data preparation, training, evaluation and a comparison report
 across every model in the registry.
 
-The reference run fine-tunes nine small models across seven families (Qwen2.5
-and Qwen3, Llama 3.2, SmolLM2, DeepSeek-R1 distills, Microsoft Phi-4, Google
-Gemma 3 and Mistral) on a real financial instruction dataset and reports
-measured results for each.
+The reference benchmark fine-tunes nine small models across seven families
+(Qwen2.5 and Qwen3, Llama 3.2, SmolLM2, DeepSeek-R1 distills, Microsoft Phi-4,
+Google Gemma 3 and Mistral) on a real financial instruction dataset, **each
+across three seeds**, and reports the mean and standard deviation of the results.
 
 ## What it does
 
@@ -170,20 +170,21 @@ handling.
 
 ## Benchmarking (multiple seeds)
 
-The headline results are a single run per model. To measure **variance**, run
-each model across several seeds and report the mean and standard deviation:
+The headline results table is produced by this benchmark: it trains and
+evaluates every enabled model once per seed in `benchmark.seeds` (default
+`[42, 43, 44]`) and reports the mean and standard deviation across seeds.
 
 ```bash
 ./benchmark.sh
 ```
 
-It trains and evaluates every enabled model once per seed in `benchmark.seeds`
-(default `[42, 43, 44]`), writing per-seed adapters and results. `compare.py`
-then aggregates them, and the results table shows `tuned ±std` with the seed
-count in the status column. Each `(model, seed)` run is independent, so a single
-failure does not lose the others. This is compute-heavy: nine models times three
-seeds is a multi-hour run. Adjust `benchmark.seeds`, and raise `train.iters` and
-`dataset.max_samples`, for a fuller benchmark.
+It writes per-seed adapters and results, then `compare.py` aggregates them so the
+table shows `tuned ±std` with the seed count in the status column. Each
+`(model, seed)` run is independent and executed one at a time, so a single
+failure is logged and skipped without losing the rest (a summary of
+completed/failed runs is printed at the end). Re-running is cheap to extend:
+add seeds to `benchmark.seeds`, or raise `train.iters` and `dataset.max_samples`
+for a heavier benchmark. Nine models times three seeds is roughly a two-hour run.
 
 ## Development
 
@@ -228,15 +229,15 @@ Fine-tuning financial instruction data with LoRA on Apple MLX. Perplexity is mea
 
 | Model | Base checkpoint | Status | LoRA | Train time | Base PPL | Tuned PPL | PPL reduction |
 |-------|-----------------|--------|------|-----------|----------|-----------|---------------|
-| `qwen2.5-1.5b` | mlx-community/Qwen2.5-1.5B-Instruct-4bit | trained | rank 8, 8 layers | 106.5s | 6.303 | 5.855 | 7.1% |
-| `llama-3.2-1b` | mlx-community/Llama-3.2-1B-Instruct-4bit | trained | rank 8, 8 layers | 102.7s | 10.0 | 7.319 | 26.8% |
-| `smollm2-1.7b` | mlx-community/SmolLM2-1.7B-Instruct | trained | rank 8, 8 layers | 49.2s | 5.821 | 5.066 | 13.0% |
-| `deepseek-r1-1.5b` | mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit | trained | rank 8, 8 layers | 103.2s | 10.846 | 9.573 | 11.7% |
-| `phi-4-mini` | mlx-community/Phi-4-mini-instruct-4bit | trained | rank 8, 8 layers | 251.5s | 33.933 | 7.136 | 79.0% |
-| `gemma-3-4b` | mlx-community/gemma-3-4b-it-4bit | trained | rank 8, 8 layers | 284.9s | 48.52 | 6.434 | 86.7% |
-| `qwen3-4b` | mlx-community/Qwen3-4B-4bit | trained | rank 8, 8 layers | 264.2s | 30.636 | 5.468 | 82.2% |
-| `mistral-7b` | mlx-community/Mistral-7B-Instruct-v0.3-4bit | trained | rank 8, 8 layers | 156.4s | 12.078 | 4.634 | 61.6% |
-| `deepseek-r1-8b` | mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit | trained | rank 8, 8 layers | 180.1s | 11.148 | 7.382 | 33.8% |
+| `qwen2.5-1.5b` | mlx-community/Qwen2.5-1.5B-Instruct-4bit | trained (×3 seeds) | rank 8, 8 layers | 106.6s | 6.303 | 5.847 ±0.033 | 7.2 ±0.5% |
+| `llama-3.2-1b` | mlx-community/Llama-3.2-1B-Instruct-4bit | trained (×3 seeds) | rank 8, 8 layers | 110.6s | 10.0 | 7.359 ±0.043 | 26.4 ±0.4% |
+| `smollm2-1.7b` | mlx-community/SmolLM2-1.7B-Instruct | trained (×3 seeds) | rank 8, 8 layers | 51.3s | 5.821 | 5.072 ±0.005 | 12.9 ±0.1% |
+| `deepseek-r1-1.5b` | mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit | trained (×3 seeds) | rank 8, 8 layers | 101.8s | 10.846 | 9.632 ±0.064 | 11.2 ±0.6% |
+| `phi-4-mini` | mlx-community/Phi-4-mini-instruct-4bit | trained (×3 seeds) | rank 8, 8 layers | 248.0s | 33.933 | 7.184 ±0.08 | 78.9 ±0.2% |
+| `gemma-3-4b` | mlx-community/gemma-3-4b-it-4bit | trained (×3 seeds) | rank 8, 8 layers | 284.8s | 48.52 | 6.487 ±0.047 | 86.6 ±0.1% |
+| `qwen3-4b` | mlx-community/Qwen3-4B-4bit | trained (×3 seeds) | rank 8, 8 layers | 262.6s | 30.636 | 5.446 ±0.019 | 82.3 ±0.1% |
+| `mistral-7b` | mlx-community/Mistral-7B-Instruct-v0.3-4bit | trained (×3 seeds) | rank 8, 8 layers | 174.1s | 12.078 | 4.648 ±0.017 | 61.5 ±0.1% |
+| `deepseek-r1-8b` | mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit | trained (×3 seeds) | rank 8, 8 layers | 183.7s | 11.148 | 7.464 ±0.139 | 33.0 ±1.2% |
 
 ### Charts
 
@@ -255,10 +256,10 @@ An interactive dashboard with the same charts is at [`results/report.html`](resu
 ### `qwen2.5-1.5b` (mlx-community/Qwen2.5-1.5B-Instruct-4bit)
 
 - Base model: mlx-community/Qwen2.5-1.5B-Instruct-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 106.5s wall time, 765.2 tok/s training throughput
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 106.6s wall time, 763.8 tok/s training throughput
 - Validation loss: 3.085 to 1.234
-- Test perplexity (completion-only): 6.303 to 5.855 (7.1% lower)
-- Generation throughput: 95.4 tok/s
+- Test perplexity (completion-only): 6.303 to 5.847 (7.2% lower)
+- Generation throughput: 96.5 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -275,10 +276,10 @@ How can I raise finance to build a home for my family*
 ### `llama-3.2-1b` (mlx-community/Llama-3.2-1B-Instruct-4bit)
 
 - Base model: mlx-community/Llama-3.2-1B-Instruct-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 102.7s wall time, 794.8 tok/s training throughput
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 110.6s wall time, 734.7 tok/s training throughput
 - Validation loss: 3.942 to 1.306
-- Test perplexity (completion-only): 10.0 to 7.319 (26.8% lower)
-- Generation throughput: 98.8 tok/s
+- Test perplexity (completion-only): 10.0 to 7.359 (26.4% lower)
+- Generation throughput: 107.3 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -297,10 +298,10 @@ Raising finance to build a home for your family can be challenging, but there ar
 ### `smollm2-1.7b` (mlx-community/SmolLM2-1.7B-Instruct)
 
 - Base model: mlx-community/SmolLM2-1.7B-Instruct
-- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 49.2s wall time, 921.2 tok/s training throughput
+- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 51.3s wall time, 882.0 tok/s training throughput
 - Validation loss: 3.179 to 1.301
-- Test perplexity (completion-only): 5.821 to 5.066 (13.0% lower)
-- Generation throughput: 46.8 tok/s
+- Test perplexity (completion-only): 5.821 to 5.072 (12.9% lower)
+- Generation throughput: 47.2 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -327,10 +328,10 @@ That being said, here are some steps you could consider:
 ### `deepseek-r1-1.5b` (mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit)
 
 - Base model: mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 103.2s wall time, 640.4 tok/s training throughput
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 101.8s wall time, 650.1 tok/s training throughput
 - Validation loss: 3.766 to 2.121
-- Test perplexity (completion-only): 10.846 to 9.573 (11.7% lower)
-- Generation throughput: 124.7 tok/s
+- Test perplexity (completion-only): 10.846 to 9.632 (11.2% lower)
+- Generation throughput: 118.9 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -345,10 +346,10 @@ I remember hearing that banks and loans are common methods, but I'm not sure how
 ### `phi-4-mini` (mlx-community/Phi-4-mini-instruct-4bit)
 
 - Base model: mlx-community/Phi-4-mini-instruct-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 251.5s wall time, 255.4 tok/s training throughput
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 248.0s wall time, 258.9 tok/s training throughput
 - Validation loss: 4.215 to 1.685
-- Test perplexity (completion-only): 33.933 to 7.136 (79.0% lower)
-- Generation throughput: 61.1 tok/s
+- Test perplexity (completion-only): 33.933 to 7.184 (78.9% lower)
+- Generation throughput: 59.8 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -371,10 +372,10 @@ Home Equity Loan – If your family already has an equity in their current prope
 ### `gemma-3-4b` (mlx-community/gemma-3-4b-it-4bit)
 
 - Base model: mlx-community/gemma-3-4b-it-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 284.9s wall time, 245.2 tok/s training throughput
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 284.8s wall time, 245.4 tok/s training throughput
 - Validation loss: 6.15 to 1.523
-- Test perplexity (completion-only): 48.52 to 6.434 (86.7% lower)
-- Generation throughput: 48.3 tok/s
+- Test perplexity (completion-only): 48.52 to 6.487 (86.6% lower)
+- Generation throughput: 54.9 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -392,10 +393,10 @@ How can I raise finance to build a home for my family*
 ### `qwen3-4b` (mlx-community/Qwen3-4B-4bit)
 
 - Base model: mlx-community/Qwen3-4B-4bit
-- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 264.2s wall time, 272.6 tok/s training throughput
+- Training: 120 iters, batch 4, 8 LoRA layers (rank 8), 262.6s wall time, 274.6 tok/s training throughput
 - Validation loss: 4.082 to 1.444
-- Test perplexity (completion-only): 30.636 to 5.468 (82.2% lower)
-- Generation throughput: 49.2 tok/s
+- Test perplexity (completion-only): 30.636 to 5.446 (82.3% lower)
+- Generation throughput: 51.0 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -422,10 +423,10 @@ I can help you understand how to raise finance for building a home. The best way
 ### `mistral-7b` (mlx-community/Mistral-7B-Instruct-v0.3-4bit)
 
 - Base model: mlx-community/Mistral-7B-Instruct-v0.3-4bit
-- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 156.4s wall time, 255.2 tok/s training throughput
+- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 174.1s wall time, 228.7 tok/s training throughput
 - Validation loss: 3.457 to 1.664
-- Test perplexity (completion-only): 12.078 to 4.634 (61.6% lower)
-- Generation throughput: 34.2 tok/s
+- Test perplexity (completion-only): 12.078 to 4.648 (61.5% lower)
+- Generation throughput: 33.8 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -447,10 +448,10 @@ How can I raise finance to build a home for my family*
 ### `deepseek-r1-8b` (mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit)
 
 - Base model: mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit
-- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 180.1s wall time, 192.6 tok/s training throughput
+- Training: 120 iters, batch 2, 8 LoRA layers (rank 8), 183.7s wall time, 189.3 tok/s training throughput
 - Validation loss: 3.846 to 2.009
-- Test perplexity (completion-only): 11.148 to 7.382 (33.8% lower)
-- Generation throughput: 34.8 tok/s
+- Test perplexity (completion-only): 11.148 to 7.464 (33.0% lower)
+- Generation throughput: 37.0 tok/s
 
 Sample prompt: *You are a precise financial assistant. Answer questions about finance, accounting, markets and investing clearly and correctly.
 
@@ -505,8 +506,8 @@ numbers as relative, same-recipe signal rather than an authoritative benchmark.
 - **Perplexity is a proxy, not task accuracy.** Lower completion perplexity means
   the model predicts the reference answers more confidently; it does not measure
   factual correctness. A fuller benchmark would add task-specific metrics (for
-  example graded answer accuracy). Variance across seeds is available via
-  `./benchmark.sh`; the headline table is a single run.
+  example graded answer accuracy). The table reports mean ± std across three
+  seeds; the variance is small, but the ranking still reflects one LoRA recipe.
 - **Single configuration.** All models share one LoRA recipe (rank, layers,
   learning rate, apart from Mistral's lower rate). Per-model tuning would change
   the ranking; treat the table as a starting point, not a final verdict.

@@ -90,8 +90,10 @@ def test_load_model_result_single(iso):
 def test_load_model_result_multi_seed(iso):
     for s, tuned in ((42, 4.0), (43, 6.0)):
         C.results_path("m", ".json", s).write_text(json.dumps(_result(tuned)))
+        # A per-seed training-metrics file must NOT be counted as an eval result.
+        C.results_path("m", "_train.json", s).write_text(json.dumps({"train_seconds": 1}))
     r = C.load_model_result("m")
-    assert r["n_seeds"] == 2
+    assert r["n_seeds"] == 2  # two eval seeds, train files ignored
     assert r["tuned_test_perplexity"] == 5.0 and r["tuned_std"] > 0
 
 

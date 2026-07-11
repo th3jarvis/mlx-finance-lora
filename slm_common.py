@@ -224,7 +224,11 @@ def load_model_result(name: str) -> dict[str, Any] | None:
     """
     import json
 
-    seed_files = sorted((ROOT / "results").glob(f"{name}_s*.json"))
+    # Match per-seed eval results (<name>_s<seed>.json) but not the training
+    # metrics files (<name>_s<seed>_train.json).
+    seed_files = sorted(
+        p for p in (ROOT / "results").glob(f"{name}_s*.json") if not p.name.endswith("_train.json")
+    )
     if seed_files:
         runs = [json.loads(p.read_text()) for p in seed_files]
     elif results_path(name).exists():

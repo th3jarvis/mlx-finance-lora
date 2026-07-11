@@ -23,14 +23,24 @@ def _clear_env(monkeypatch):
         monkeypatch.delenv(k, raising=False)
 
 
-def test_setup_hf_env_online_default_and_ca_bundle(monkeypatch):
+def test_setup_hf_env_online_default_no_bundle(monkeypatch, tmp_path):
     _clear_env(monkeypatch)
-    C.setup_hf_env()  # real ROOT has mac-ca-bundle.pem
+    monkeypatch.setattr(C, "ROOT", tmp_path)  # no CA bundle present
+    C.setup_hf_env()
     assert "HF_HUB_OFFLINE" not in os.environ  # online by default
+    assert "REQUESTS_CA_BUNDLE" not in os.environ
+
+
+def test_setup_hf_env_ca_bundle_picked_up(monkeypatch, tmp_path):
+    _clear_env(monkeypatch)
+    monkeypatch.setattr(C, "ROOT", tmp_path)
+    (tmp_path / "mac-ca-bundle.pem").write_text("dummy")  # self-contained, not the real file
+    C.setup_hf_env()
     assert os.environ["REQUESTS_CA_BUNDLE"].endswith("mac-ca-bundle.pem")
+    assert os.environ["SSL_CERT_FILE"].endswith("mac-ca-bundle.pem")
 
 
-def test_setup_hf_env_offline_opt_in_no_bundle(monkeypatch, tmp_path):
+def test_setup_hf_env_offline_opt_in(monkeypatch, tmp_path):
     _clear_env(monkeypatch)
     monkeypatch.setenv("SLM_OFFLINE", "1")
     monkeypatch.setattr(C, "ROOT", tmp_path)  # no CA bundle here

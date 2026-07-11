@@ -83,3 +83,33 @@ models:
     repo: mlx-community/DeepSeek-R1-Distill-Qwen-1.5B-4bit
     enabled: true
     overrides: {}
+
+  - name: phi-4-mini
+    repo: mlx-community/Phi-4-mini-instruct-4bit
+    enabled: true
+    overrides: {}
+
+  - name: gemma-3-4b
+    repo: mlx-community/gemma-3-4b-it-4bit
+    enabled: true
+    overrides: {}
+
+  - name: qwen3-4b
+    repo: mlx-community/Qwen3-4B-4bit
+    enabled: true
+    overrides: {}
+
+  # Mistral-7B-Instruct-v0.3's chat template requires strict user/assistant
+  # alternation and rejects a leading system role, which this dataset uses.
+  # Disabled until the data is written without a separate system turn.
+  - name: mistral-7b
+    repo: mlx-community/Mistral-7B-Instruct-v0.3-4bit
+    enabled: false
+    overrides:
+      batch_size: 2         # 7B, smaller batch for memory
+
+  - name: deepseek-r1-8b
+    repo: mlx-community/DeepSeek-R1-Distill-Llama-8B-4bit
+    enabled: true
+    overrides:
+      batch_size: 2         # 8B, smaller batch for memory

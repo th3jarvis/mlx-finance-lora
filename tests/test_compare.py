@@ -44,7 +44,7 @@ def test_build_report_covers_all_statuses(iso):
     md = compare.build_report(cfg)
     assert "trained" in md
     assert "not yet run" in md  # m-pending
-    assert "placeholder (gated / disabled)" in md  # m-disabled
+    assert "disabled" in md  # m-disabled
     assert "Sample prompt" in md  # sample block for m-trained
 
 

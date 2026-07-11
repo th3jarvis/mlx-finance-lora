@@ -30,7 +30,7 @@ def build_report(cfg) -> str:
         path = C.results_path(name)
         if not path.exists():
             enabled = m.get("enabled", False)
-            note = "not yet run" if enabled else "placeholder (gated / disabled)"
+            note = "not yet run" if enabled else "disabled"
             rows.append(f"| `{name}` | {m['repo']} | {note} | - | - | - | - | - |")
             continue
 

@@ -57,7 +57,13 @@ def push_one(model_entry: dict, cfg: dict, seed: int | None, user: str, dry_run:
 
     api = HfApi()
     api.create_repo(repo_id, private=cfg["publish"]["private"], exist_ok=True)
-    api.upload_folder(folder_path=str(adapter), repo_id=repo_id)
+    # Upload only the final adapter + config, not intermediate checkpoints
+    # (0000123_adapters.safetensors), per-seed subdirs, or internal yaml.
+    api.upload_folder(
+        folder_path=str(adapter),
+        repo_id=repo_id,
+        ignore_patterns=["seed*", "0*_adapters.safetensors", "*.yaml"],
+    )
     api.upload_file(
         path_or_fileobj=_model_card(name, repo_id, model_entry, cfg).encode(),
         path_in_repo="README.md",

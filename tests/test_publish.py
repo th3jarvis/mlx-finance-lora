@@ -15,8 +15,8 @@ class FakeApi:
     def create_repo(self, repo_id, private, exist_ok):
         FakeApi.calls.append(("create", repo_id, private))
 
-    def upload_folder(self, folder_path, repo_id):
-        FakeApi.calls.append(("folder", repo_id))
+    def upload_folder(self, folder_path, repo_id, ignore_patterns=None):
+        FakeApi.calls.append(("folder", repo_id, ignore_patterns))
 
     def upload_file(self, path_or_fileobj, path_in_repo, repo_id):
         FakeApi.calls.append(("file", path_in_repo, repo_id))

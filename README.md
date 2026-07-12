@@ -203,6 +203,13 @@ repo prefix and visibility are set in the `publish` config section, and each
 upload includes a generated model card. To instead produce a standalone merged
 model, `uv run slm-fuse --model <name>` writes it to `outputs/fused_models/`.
 
+## Experiments
+
+Beyond the headline benchmark, [`docs/experiments.md`](docs/experiments.md)
+records follow-up studies on qwen3-4b: full data vs a 3k subset, the effect of
+`max_seq_length`, and a base-precision comparison (4-bit vs 8-bit vs bf16 for
+QLoRA), each with perplexity, timing and size.
+
 ## Development
 
 ```bash

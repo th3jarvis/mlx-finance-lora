@@ -37,7 +37,7 @@ def _model_card(name: str, repo_id: str, model_entry: dict, cfg: dict) -> str:
         f"{metrics}\n"
         f"## Use\n\n```python\nfrom mlx_lm import load, generate\n"
         f'model, tok = load("{base}", adapter_path="<downloaded-adapter-dir>")\n```\n\n'
-        f"Produced by [slm-training](https://github.com/bha6kar/slm-training).\n"
+        f"Produced by [mlx-finance-lora](https://github.com/th3jarvis/mlx-finance-lora).\n"
     )
 
 

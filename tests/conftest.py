@@ -5,7 +5,7 @@ import json
 import mlx.core as mx
 import pytest
 
-from slm_training import slm_common as C
+from mlx_finance_lora import slm_common as C
 
 
 class FakeTokenizer:

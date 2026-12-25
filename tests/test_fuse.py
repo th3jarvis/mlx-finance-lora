@@ -6,7 +6,7 @@ import types
 
 import pytest
 
-from slm_training import fuse
+from mlx_finance_lora import fuse
 
 
 def _save_path(cmd):

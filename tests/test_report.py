@@ -5,8 +5,8 @@ import xml.dom.minidom as minidom
 
 import pytest
 
-from slm_training import compare, report
-from slm_training import slm_common as C
+from mlx_finance_lora import compare, report
+from mlx_finance_lora import slm_common as C
 
 
 def _result(name, base, tuned, red, gen, train=True):

@@ -1,4 +1,4 @@
-"""Shared helpers for the slm-training pipeline.
+"""Shared helpers for the mlx-finance-lora pipeline.
 
 Keeps config loading, path resolution and Hugging Face environment setup in one
 place so the individual scripts stay small and focused.
@@ -13,7 +13,7 @@ from typing import Any
 
 import yaml
 
-ROOT = Path(__file__).resolve().parents[2]  # project root (src/slm_training/ -> up 2)
+ROOT = Path(__file__).resolve().parents[2]  # project root (src/mlx_finance_lora/ -> up 2)
 CONFIG_DIR = ROOT / "configs"
 CONFIG_PATH = CONFIG_DIR / "models.yaml"
 

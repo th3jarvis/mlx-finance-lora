@@ -1,6 +1,6 @@
-# slm-training
+# mlx-finance-lora
 
-![CI](https://github.com/bha6kar/slm-training/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/th3jarvis/mlx-finance-lora/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
 ![Coverage 100%](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)
@@ -505,9 +505,9 @@ I've heard about using my own money. If I have savings, that could be a good sta
 ## Project layout
 
 ```
-slm-training/
+mlx-finance-lora/
   pyproject.toml          package metadata, dependencies, entry points
-  src/slm_training/
+  src/mlx_finance_lora/
     finance_dataset.py    builds the financial instruction dataset
     prepare_data.py       writes train/valid/test in MLX chat format
     train.py              LoRA fine-tuning driver (per model)

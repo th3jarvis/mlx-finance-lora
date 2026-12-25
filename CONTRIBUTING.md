@@ -9,7 +9,7 @@ You need an Apple Silicon Mac (MLX is Apple-only) and [uv](https://docs.astral.s
 
 ```bash
 git clone <your-fork-url>
-cd slm-training
+cd mlx-finance-lora
 uv sync            # installs runtime and dev dependencies
 ```
 

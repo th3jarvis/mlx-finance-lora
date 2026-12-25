@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from slm_training import slm_common as C
-from slm_training import train
+from mlx_finance_lora import slm_common as C
+from mlx_finance_lora import train
 
 
 class FakePopen:

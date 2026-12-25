@@ -5,8 +5,8 @@ import sys
 
 import pytest
 
-from slm_training import publish
-from slm_training import slm_common as C
+from mlx_finance_lora import publish
+from mlx_finance_lora import slm_common as C
 
 
 class FakeApi:

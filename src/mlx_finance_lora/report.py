@@ -247,7 +247,7 @@ def write_html(charts: dict[str, str], results: list[dict]) -> None:
     doc = f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>slm-training results</title>
+<title>mlx-finance-lora results</title>
 <style>
   body {{ font-family: {FONT}; color: {INK}; margin: 0; background: {PAGE_BG}; }}
   .wrap {{ max-width: 900px; margin: 0 auto; padding: 32px 20px 64px; }}

@@ -6,7 +6,7 @@ import os
 
 import pytest
 
-from slm_training import slm_common as C
+from mlx_finance_lora import slm_common as C
 
 _ENV_KEYS = (
     "SLM_OFFLINE",

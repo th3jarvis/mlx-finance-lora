@@ -2,8 +2,8 @@
 
 import json
 
-from slm_training import compare
-from slm_training import slm_common as C
+from mlx_finance_lora import compare
+from mlx_finance_lora import slm_common as C
 
 START = "<!-- RESULTS:START -->"
 END = "<!-- RESULTS:END -->"

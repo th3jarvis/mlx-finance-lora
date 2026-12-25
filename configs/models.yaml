@@ -1,5 +1,5 @@
 # =============================================================================
-# slm-training: config-driven financial instruction fine-tuning on Apple MLX
+# mlx-finance-lora: config-driven financial instruction fine-tuning on Apple MLX
 # -----------------------------------------------------------------------------
 # Everything the pipeline does is driven from this file. To add or remove a
 # model you edit the `models:` list only, no code changes required.

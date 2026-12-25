@@ -4,7 +4,7 @@ import copy
 
 import pytest
 
-from slm_training import slm_common as C
+from mlx_finance_lora import slm_common as C
 
 
 def test_real_config_loads_and_validates():

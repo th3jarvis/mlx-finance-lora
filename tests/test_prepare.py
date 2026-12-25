@@ -5,8 +5,8 @@ import types
 
 import yaml
 
-from slm_training import prepare_data
-from slm_training import slm_common as C
+from mlx_finance_lora import prepare_data
+from mlx_finance_lora import slm_common as C
 
 
 def _splits_exist(iso):

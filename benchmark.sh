@@ -13,8 +13,8 @@ cd "$(dirname "$0")"
 uv sync
 export HF_HUB_DISABLE_TELEMETRY=1
 
-SEEDS=$(uv run python -c "from slm_training import slm_common as C; print(' '.join(str(s) for s in C.load_config()['benchmark']['seeds']))")
-MODELS=$(uv run python -c "from slm_training import slm_common as C; print(' '.join(m['name'] for m in C.load_config()['models'] if m.get('enabled')))")
+SEEDS=$(uv run python -c "from mlx_finance_lora import slm_common as C; print(' '.join(str(s) for s in C.load_config()['benchmark']['seeds']))")
+MODELS=$(uv run python -c "from mlx_finance_lora import slm_common as C; print(' '.join(m['name'] for m in C.load_config()['models'] if m.get('enabled')))")
 echo "Seeds:  $SEEDS"
 echo "Models: $MODELS"
 

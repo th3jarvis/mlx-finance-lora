@@ -4,7 +4,7 @@ import sys
 
 import pytest
 
-from slm_training import generate
+from mlx_finance_lora import generate
 
 
 def test_resolve_found_and_unknown(cfg, enabled_names):

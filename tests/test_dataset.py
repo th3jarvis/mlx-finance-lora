@@ -2,9 +2,9 @@
 
 import random
 
-from slm_training import finance_dataset
-from slm_training import slm_common as C
-from slm_training.prepare_data import _to_messages, split_examples
+from mlx_finance_lora import finance_dataset
+from mlx_finance_lora import slm_common as C
+from mlx_finance_lora.prepare_data import _to_messages, split_examples
 
 # Degenerate ranges (single-value) make every drawn number deterministic, so we
 # can assert the exact arithmetic in the generated answers.

@@ -1,4 +1,14 @@
-# mlx-finance-lora
+<h1 align="center">Finance LoRA fine-tuning with MLX</h1>
+
+<p align="center">Nine small language models from seven families, fine-tuned on financial Q&amp;A on Apple Silicon, three seeds each.</p>
+
+<p align="center">
+  <a href="#results">Results</a> &nbsp;|&nbsp;
+  <a href="https://huggingface.co/bha6kar">Models</a> &nbsp;|&nbsp;
+  <a href="docs/report.html">Report</a>
+</p>
+
+<p align="center"><img src="assets/banner.png" width="100%" alt="mlx-finance-lora banner"></p>
 
 ![CI](https://github.com/th3jarvis/mlx-finance-lora/actions/workflows/ci.yml/badge.svg)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)

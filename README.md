@@ -1,20 +1,28 @@
-<h1 align="center">Finance LoRA fine-tuning with MLX</h1>
+<div align="center">
 
-<p align="center">Nine small language models from seven families, fine-tuned on financial Q&amp;A on Apple Silicon, three seeds each.</p>
+<h1>Finance LoRA fine-tuning with MLX</h1>
 
-<p align="center">
-  <a href="#results">Results</a> &nbsp;|&nbsp;
-  <a href="https://huggingface.co/bha6kar">Models</a> &nbsp;|&nbsp;
-  <a href="docs/report.html">Report</a>
+<p><b>Nine small language models from seven families, fine-tuned with LoRA on financial Q&amp;A on Apple Silicon, three seeds each, with one config-driven pipeline from data to report.</b></p>
+
+<p>
+  <a href="#results"><img src="https://img.shields.io/badge/Results-nine%20models-257de0?style=for-the-badge" alt="Results: nine models"></a>
+  <a href="https://huggingface.co/bha6kar"><img src="https://img.shields.io/badge/Hugging%20Face-adapters-FFD21E?style=for-the-badge&logo=huggingface&logoColor=white" alt="Hugging Face: adapters"></a>
+  <a href="docs/report.html"><img src="https://img.shields.io/badge/Report-charts-f47230?style=for-the-badge" alt="Report: charts"></a>
+  <a href="docs/experiments.md"><img src="https://img.shields.io/badge/Experiments-notes-6e7781?style=for-the-badge" alt="Experiments: notes"></a>
 </p>
 
-<p align="center"><img src="assets/banner.png" width="100%" alt="mlx-finance-lora banner"></p>
+<p>
+  <a href=".github/workflows/ci.yml"><img src="https://img.shields.io/badge/CI-lint%20and%20test-2088FF?style=flat-square&logo=githubactions&logoColor=white" alt="CI: lint and test"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/coverage-100%25-brightgreen?style=flat-square" alt="coverage: 100%"></a>
+  <a href="pyproject.toml"><img src="https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="python: 3.11+"></a>
+  <a href="https://github.com/ml-explore/mlx"><img src="https://img.shields.io/badge/MLX-Apple%20Silicon-000000?style=flat-square&logo=apple&logoColor=white" alt="MLX: Apple Silicon"></a>
+  <a href="https://docs.astral.sh/uv/"><img src="https://img.shields.io/badge/deps-uv-DE5FE9?style=flat-square&logo=uv&logoColor=white" alt="deps: uv"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-yellow?style=flat-square" alt="licence: MIT"></a>
+</p>
 
-![CI](https://github.com/th3jarvis/mlx-finance-lora/actions/workflows/ci.yml/badge.svg)
-![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)
-![Coverage 100%](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)
-![Ruff](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/ruff/main/assets/badge/v2.json)
+</div>
+
+<p align="center"><img src="assets/banner.png" width="100%" alt="mlx-finance-lora banner"></p>
 
 Fine-tune small language models on **financial instruction data** using LoRA on
 Apple Silicon with [MLX](https://github.com/ml-explore/mlx). The whole pipeline
@@ -25,6 +33,51 @@ The reference benchmark fine-tunes nine small models across seven families
 (Qwen2.5 and Qwen3, Llama 3.2, SmolLM2, DeepSeek-R1 distills, Microsoft Phi-4,
 Google Gemma 3 and Mistral) on a real financial instruction dataset, **each
 across three seeds**, and reports the mean and standard deviation of the results.
+
+- **Nine models, seven families, three seeds each.** Qwen2.5 and Qwen3, Llama 3.2, SmolLM2, DeepSeek-R1 distills, Phi-4, Gemma 3 and Mistral, reported as mean and standard deviation.
+- **Perplexity 7.2% to 86.6% lower** on a held-out finance-alpaca split, measured on the answer tokens only.
+- **Runs on a laptop.** Every run trains on the Mac's unified-memory GPU; the 1-2B models need about 4 GB.
+- **Config-driven.** Adding a model is one entry in `configs/models.yaml`; the comparison table, charts and this README's results update from one command.
+- **Adapters published.** All nine adapters, plus a QLoRA precision study, are on Hugging Face.
+
+## Architecture
+
+```mermaid
+flowchart LR
+    A["finance-alpaca<br>or generated data"]:::data --> B["MLX chat format<br>train / valid / test"]:::data
+    B --> C["LoRA per model<br>rank 8, 8 layers<br>three seeds"]:::train
+    C --> D["Evaluate<br>base and tuned perplexity<br>throughput, samples"]:::score
+    D --> E["Compare<br>table, SVG charts<br>README injection"]:::score
+    C --> F["Publish adapters<br>Hugging Face"]:::data
+    classDef data fill:#e8f1fd,stroke:#257de0,color:#0b1020
+    classDef train fill:#fff1e8,stroke:#f47230,color:#0b1020
+    classDef azure fill:#0078d4,stroke:#004e8c,color:#ffffff
+    classDef score fill:#e9f8ef,stroke:#2ea043,color:#0b1020
+```
+
+<p align="center"><em>One pipeline from data to report, driven by the files in <code>configs/</code>.</em></p>
+
+## Contents
+
+- [Architecture](#architecture)
+- [What it does](#what-it-does)
+- [Requirements](#requirements)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Dataset](#dataset)
+- [Adding models](#adding-models)
+- [Benchmarking (multiple seeds)](#benchmarking-multiple-seeds)
+- [Trained adapters and publishing](#trained-adapters-and-publishing)
+- [Experiments](#experiments)
+- [Development](#development)
+- [How the numbers are measured](#how-the-numbers-are-measured)
+- [Online and offline modes](#online-and-offline-modes)
+- [Results](#results)
+- [Project layout](#project-layout)
+- [Limitations](#limitations)
+- [Contributing](#contributing)
+- [Citation](#citation)
+- [Licence](#licence)
 
 ## What it does
 
@@ -567,6 +620,19 @@ Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup and
 the checks that must pass (`ruff format`, `ruff check`, `pytest` at 100%
 coverage), and [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) for community standards.
 Security issues: see [SECURITY.md](SECURITY.md).
+
+## Citation
+
+If this work is useful to you, please cite the repository:
+
+```bibtex
+@misc{saikia2026_mlx_finance_lora,
+  author       = {Bhaskar Saikia},
+  title        = {Finance LoRA fine-tuning with MLX},
+  year         = {2026},
+  howpublished = {\url{https://github.com/th3jarvis/mlx-finance-lora}}
+}
+```
 
 ## Licence
 
